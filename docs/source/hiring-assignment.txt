@@ -1,0 +1,217 @@
+Hiring Assignment: Event Management & 
+Registration Platform
+Dec 8, 2026
+Overview
+Build a full-stack web app where organizations sign up, create events, publish a public
+landing page for each event, collect registrations, and manage everything from a
+dashboard. All registrations are free, so no payment gateway is needed.
+This is the take-home assignment for fresher candidates at Addon Shareware Private
+Limited. It shows us how you design a real product end to end: data modelling,
+authentication, access control and UI.
+You have 3 days, so we do not expect every feature. A smaller app that works well beats a
+large app that breaks. Finish the Core modules first; Bonus items earn extra credit.
+Guidelines
+Item
+Detail
+Time allowed 3 days from the day you receive this assignment
+Work mode
+Tech stack
+Database
+Email
+File storage
+Individual. No group submissions.
+Your choice. Examples: MERN, Next.js +
+PostgreSQL, Django/Flask + React, Laravel, Spring
+Boot + React.
+Any relational or NoSQL database. Explain the
+choice in your README.
+Any provider (Nodemailer + Gmail SMTP, Resend,
+SendGrid, Mailtrap). A sandbox is fine.
+Local storage, Cloudinary, S3 or Firebase Storage.
+UI libraries
+Rules
+Allowed (Tailwind, MUI, shadcn/ui, Bootstrap, etc.).
+You may use documentation, tutorials, open-source libraries and AI coding tools. You
+must understand every line you submit: the interview round will ask you to explain and
+change your code live.
+1 / 6
+Copying a complete project from GitHub or another candidate leads to
+disqualification.
+Commit regularly. We read your Git history to see how you worked.
+Never commit secrets. Keep API keys in a 
+.env file and share a 
+.env.example .
+If a requirement is unclear, make a reasonable assumption and write it down in your
+README.
+Functional requirements
+Modules 1–9 are Core and decide most of your score. Module 10 and items marked
+(Bonus) are optional extra credit. Module 11 applies to every screen.
+#
+Module
+Priority
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+Organization registration & authentication Core
+Organization dashboard
+Event creation
+Landing page builder
+Dynamic registration form builder
+Ticket categories & capacity
+Publishing & public link
+Participant registration
+Core
+Core
+Core (most important)
+Core
+Core
+Core
+Core
+Event management dashboard
+Admin panel (platform owner)
+UI/UX
+1. Organization registration & authentication
+Core
+Bonus
+Applies to all
+Sign-up form: organization name, email, phone, password, logo, description.
+Login and logout.
+Each organization gets its own dashboard.
+An organization can view and manage only its own events and registrations. This must
+be enforced on the server, not just hidden in the UI.
+2 / 6
+2. Organization dashboard
+After login, show:
+Total events created, total active events and total registrations.
+Upcoming events and past events.
+Recent registrations.
+A quick action to create a new event.
+3. Event creation
+Basic details: name, description, category, date, start time, end time, venue/location,
+online or offline, organizer details, contact information.
+Media: event banner and event logo. (Bonus: multiple event images and a promotional
+video link.)
+4. Landing page builder
+This is the most important module. Organizations build their event page without writing
+code.
+At least one layout/template. (Bonus: two or more to choose from.)
+Add or edit page headings, event description and highlights.
+Upload custom banners and images.
+Sections: About the Event, Event Schedule, Speakers / Guests, Sponsors, Venue
+Details, FAQs, Contact Information.
+Add, remove and reorder sections (up/down buttons are fine). (Bonus: drag-and
+drop.)
+Customize basic colors, fonts and page appearance.
+Preview the page before publishing.
+5. Dynamic registration form builder
+Organizations choose what to collect from participants, for example: full name, email,
+phone, college/university, course/branch, year of study, company, designation, age,
+gender, address.
+Add new fields and remove existing ones.
+Mark each field mandatory or optional.
+Field types: short text, long text, email, phone, number, dropdown, radio, checkbox,
+date. (Bonus: file upload.)
+Add custom options for dropdown, radio and checkbox fields.
+3 / 6
+Basic validation: required fields, email and phone format. (Bonus: custom rules such as
+min/max length or number range.)
+The form appears automatically on the event's public landing page.
+6. Ticket categories & capacity
+All registrations are free; categories control who registers and how many.
+Multiple ticket categories per event, e.g. General, Student Pass, VIP.
+Quantity per category and a maximum registration limit per event.
+Registration start and end dates.
+Show remaining seats on the public page.
+Stop registrations automatically when seats run out or the end date passes.
+7. Publishing & public link
+Generate a unique, readable public URL per event, e.g.
+yourapp.com/event/techfest-2027 .
+Anyone can open it without logging in, view the full landing page, fill the form, pick a
+ticket category and complete registration.
+The organizer can publish, unpublish or close registrations.
+8. Participant registration
+Save every submitted field in the database.
+Generate a unique registration ID.
+Store the chosen ticket category.
+Show a confirmation page after successful registration.
+Send a confirmation email.
+(Bonus) Downloadable ticket with a QR code.
+9. Event management dashboard
+Per-event stats: total registrations, registrations per ticket category, seats remaining.
+(Bonus: registrations-over-time chart.)
+Participant management:
+View all participants and each participant's full details.
+Search by name, email or phone.
+Filter by ticket category and registration date.
+Export participants to CSV.
+4 / 6
+Event actions: edit event details, edit the landing page, edit ticket categories, close
+registrations, publish/unpublish, delete or cancel the event.
+10. Admin panel (Bonus)
+A separate login for the platform admin to:
+View all organizations and all events.
+View total registrations across the platform.
+Activate or deactivate organizations.
+Take down reported or inappropriate events.
+11. UI/UX
+Modern, professional and fully responsive on mobile, tablet and desktop.
+Form validation on both client and server.
+Loading states, empty states and clear error messages.
+Clean navigation and an easy, step-by-step event creation flow.
+Deliverables & submission
+Submit all of the following through the form link in your email, before the deadline.
+1. GitHub repository (public, or private with access given to [reviewer GitHub ID]).
+2. README containing:
+Project overview and the tech stack, with reasons for the choices.
+Setup steps to run it locally, plus a 
+.env.example .
+Database schema or an ER diagram.
+Test credentials for one organization account (and the admin account, if built).
+Features completed, features skipped, and known issues.
+Assumptions you made.
+3. Live deployment link (Vercel, Netlify, Render, Railway or similar). Recommended, not
+mandatory; free tiers are fine.
+4. Demo video of 3–5 minutes (Loom or unlisted YouTube) walking through: org sign-up
+→ create event → build landing page → build form → set ticket categories → publish →
+register as a visitor → view participants and export.
+Late submissions are not reviewed unless you tell us about a delay before the deadline.
+5 / 6
+Evaluation criteria
+We score out of 100, plus up to 10 bonus points. Shortlisted candidates go to a technical
+interview where they walk through their code.
+A working, well-built subset of features scores higher than every feature half-done.
+Area What we look for Weight
+Core functionality Modules 1–9 work end to end without breaking 40
+Landing page & form
+builder
+Flexible sections, customization, preview; dynamic
+fields render and validate correctly on the public
+page
+20
+Security & data handling Hashed passwords, server-side access control
+between organizations, input validation, no leaked
+secrets
+10
+Code quality Clear structure, readable naming, reusable
+components, sensible API design
+10
+Database design Clean, scalable schema for events, forms, ticket
+categories and registrations
+10
+UI/UX Responsive, clean, loading and error states,
+intuitive flows
+5
+Documentation & Git Complete README, easy setup, meaningful
+commit history
+5
+Bonus Admin panel, QR tickets, drag-and-drop builder,
+extra templates, charts, file-upload fields, tests
++10

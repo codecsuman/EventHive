@@ -1,0 +1,136 @@
+# Phase 0: MERN Setup (Start Now)
+
+Good, we use the **MERN stack**:
+- **M** = MongoDB (database)
+- **E** = Express (backend framework)
+- **R** = React (frontend)
+- **N** = Node.js (runs the backend)
+
+I added extras we need: Mongoose, Tailwind, JWT, bcrypt.
+
+## Step 1: Before you talk to the agent (10 min)
+
+Do these yourself first:
+1. Install **Node.js** (version 18 or higher) and **Git**.
+2. Install **MongoDB locally**, or make a free **MongoDB Atlas** account.
+3. Make a free **Mailtrap** account (for test emails).
+4. Make a free **Cloudinary** account (for images).
+5. Create an empty folder called `eventhive`.
+6. Open this folder in your agent's editor.
+
+## Step 2: Send the master prompt (attach the PDF)
+
+```
+I have a 1-day hiring assignment: an Event Management & Registration
+Platform. The PDF is attached. Read it fully.
+
+Project name: EventHive.
+Stack: MERN. MongoDB (Mongoose), Express, React (Vite), Node.js, Tailwind CSS.
+Auth: JWT + bcrypt. Uploads: Cloudinary. Email: Nodemailer.
+
+Rules:
+- Build ONLY Core modules 1-9 and the UI/UX rules. No bonus items.
+- Keep code simple and readable. I must explain every line in an interview.
+- Server folders: config, routes, controllers, models, middleware, utils.
+- Client folders: pages, components, api, context.
+- Every organization API must check the data belongs to the logged-in org.
+- Validate all input on the server.
+- Secrets only in .env files. Never commit them.
+- Work on ONE phase at a time. After each phase, list the files you
+  created or changed and how I can test it.
+- Give complete files, not small partial snippets.
+- Do not add features I did not ask for.
+
+Data design: 3 collections: Organization, Event (with embedded sections[],
+formFields[], ticketCategories[]) and Registration.
+
+First reply with a short plan and folder structure. Do not write code yet.
+```
+
+Read its plan. If it looks fine, say "approved, go to Phase 0".
+
+## Step 3: Send the Phase 0 prompt
+
+```
+Phase 0: Project setup with 3 environment files.
+
+Create this structure inside the eventhive folder:
+- /server (Node + Express + Mongoose)
+- /client (React + Vite + Tailwind CSS)
+- Git repo with a good .gitignore
+- package.json names: "eventhive-server" and "eventhive-client"
+
+SERVER environment setup:
+1. Create these files in /server:
+   - .env.local
+   - .env.demo
+   - .env.production
+   - .env.example (committed, fake values only)
+2. The server loads the file using APP_ENV (local, demo, production)
+   with dotenv. Default is local.
+3. npm scripts (use cross-env so it works on Windows):
+   - "dev": nodemon, APP_ENV=local
+   - "demo": APP_ENV=demo
+   - "start": APP_ENV=production
+4. Variables in every file:
+   PORT, MONGO_URI, JWT_SECRET, JWT_EXPIRES_IN, CLIENT_URL,
+   CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET,
+   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_FROM
+5. Database names: eventhive_local, eventhive_demo, eventhive_prod.
+6. Create server/config/env.js that reads all variables in one place
+   and stops the app with a clear error if a required one is missing.
+7. Connect to MongoDB with Mongoose (server/config/db.js).
+8. Add GET /api/health that returns { status: "ok", env: APP_ENV }.
+9. Add basic middleware: cors (only CLIENT_URL), express.json,
+   and a global error handler.
+
+CLIENT environment setup:
+1. Use Vite modes. Create in /client:
+   - .env.local (VITE_API_URL=http://localhost:5000/api)
+   - .env.demo
+   - .env.production
+   - .env.example
+2. Scripts: "dev", "build:demo" (vite build --mode demo), "build".
+3. Install and configure Tailwind CSS.
+4. Create client/src/api/axios.js that uses VITE_API_URL.
+5. Show a simple home page that calls /api/health and displays the result.
+
+.gitignore must ignore node_modules, all real .env.* files,
+but NOT .env.example.
+
+Do not build any features yet.
+Done when: "npm run dev" runs the server in local mode, the client opens,
+and the home page shows env = local.
+At the end, list every file you created and explain each one in simple words.
+```
+
+## Step 4: What you do after the agent finishes
+
+1. Put your **real values** in `.env.local` (Mongo URI, Mailtrap, Cloudinary).
+2. Use a **different long JWT_SECRET** in each env file.
+3. Run the server and the client. Open `http://localhost:5000/api/health`.
+4. Run `git status`. No real `.env` file should appear.
+5. Commit:
+```
+git add .
+git commit -m "chore: project setup with MERN and 3 env files"
+```
+
+## If something fails
+
+| Problem | Simple fix |
+|---|---|
+| MongoDB won't connect | Check `MONGO_URI`. Is MongoDB running? |
+| CORS error in browser | `CLIENT_URL` in the server env must match the client address |
+| Env variable is undefined | Check `APP_ENV` and the file name |
+| Port already used | Change `PORT` |
+
+## Remember This
+
+- **MERN** = MongoDB, Express, React, Node.
+- Send the **master prompt first**, then the **Phase 0 prompt**.
+- 3 env files: **local, demo, production**. Only `.env.example` goes to Git.
+- Test `/api/health` before you move on.
+- Commit after Phase 0.
+
+When `/api/health` works and you have committed, tell me. Then we start **Phase 1 (Auth)**.
