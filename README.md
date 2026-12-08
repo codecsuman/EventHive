@@ -22,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-Open [the home page](http://localhost:5173). The connection card should show API status **ok** and environment **local**. To inspect the same response directly, open [the health endpoint](http://localhost:5000/api/health).
+Open [the home page](http://localhost:5173). To check that the local API is running, open [the health endpoint](http://localhost:5001/api/health).
 
 ## Stack and data design
 
@@ -63,7 +63,7 @@ The landing page is also stored with the event. `pageContent` holds the hero hea
 
 The protected landing-page endpoints are `GET /api/events/:id/page` and `PUT /api/events/:id/page`. Both are organization-scoped, and a wrong or foreign event id returns `404`.
 
-All three environments initially target this computer so the modes can be tested locally. Each server mode has its own database name and JWT secret. Deployment URLs and provider credentials belong in the corresponding private environment files.
+The local API uses port 5001 and the local MongoDB database. Its private environment file copies the other settings from production, including JWT, Cloudinary and Mailtrap. Production uses port 5000 and Atlas. Set the live frontend origin in `server/.env.production` and the live API URL in `client/.env.production` before building the deployed client.
 
 ## Project documents
 
