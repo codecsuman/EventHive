@@ -1,14 +1,18 @@
 import express from 'express'
 import cors from 'cors'
+import helmet from 'helmet'
 import { env } from './config/env.js'
 import { connectDatabase } from './config/db.js'
 import { healthRouter } from './routes/health.js'
+import { authRouter } from './routes/authRoutes.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
 const app = express()
+app.use(helmet())
 app.use(cors({ origin: [env.CLIENT_URL] }))
-app.use(express.json())
+app.use(express.json({ limit: '1mb' }))
 app.use('/api', healthRouter)
+app.use('/api/auth', authRouter)
 app.use((_req, res) => res.status(404).json({ error: 'Route not found.' }))
 app.use(errorHandler)
 
