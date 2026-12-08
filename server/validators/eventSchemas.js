@@ -1,41 +1,13 @@
 import { z } from 'zod'
 import { EVENT_CATEGORIES, EVENT_MODES, EVENT_STATUSES } from '../models/Event.js'
-import { startOfToday } from '../utils/dates.js'
+import { parseDateValue, startOfToday } from '../utils/dates.js'
 
 export { EVENT_CATEGORIES, EVENT_MODES, EVENT_STATUSES }
 
-const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_PATTERN = /^\d{10,15}$/
 const URL_PATTERN = /^https?:\/\/\S+$/i
-
-function parseEventDate(value) {
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : value
-  }
-
-  if (typeof value !== 'string') return null
-
-  const text = value.trim()
-  if (!text) return null
-
-  if (DATE_ONLY_PATTERN.test(text)) {
-    const [year, month, day] = text.split('-').map(Number)
-    const parsed = new Date(Date.UTC(year, month - 1, day, 12, 0, 0))
-    if (
-      parsed.getUTCFullYear() !== year
-      || parsed.getUTCMonth() !== month - 1
-      || parsed.getUTCDate() !== day
-    ) {
-      return null
-    }
-    return parsed
-  }
-
-  const parsed = new Date(text)
-  return Number.isNaN(parsed.getTime()) ? null : parsed
-}
 
 const optionalEmail = z
   .string()
@@ -52,7 +24,7 @@ const optionalPhone = z
   .default('')
   .refine((value) => value === '' || PHONE_PATTERN.test(value), 'Phone must be 10 to 15 digits.')
 
-const dateField = z.preprocess(parseEventDate, z.date({ error: 'Enter a valid date.' }))
+const dateField = z.preprocess(parseDateValue, z.date({ error: 'Enter a valid date.' }))
 
 function makeEventSchema({ allowPastDate = false } = {}) {
   const date = allowPastDate

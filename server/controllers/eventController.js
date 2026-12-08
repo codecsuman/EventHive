@@ -2,6 +2,11 @@ import mongoose from 'mongoose'
 import { Event, EVENT_STATUSES } from '../models/Event.js'
 import { Registration } from '../models/Registration.js'
 import { uploadBufferToCloudinary } from '../utils/cloudinary.js'
+import {
+  defaultFormFields,
+  defaultTicketCategories,
+  ensureEventDefaults,
+} from '../utils/eventDefaults.js'
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -87,6 +92,8 @@ export async function createEvent(req, res, next) {
       banner: images.banner,
       logo: images.logo,
       status: 'draft',
+      ticketCategories: defaultTicketCategories(),
+      formFields: defaultFormFields(),
     })
 
     return res.status(201).json({ event })
@@ -141,6 +148,8 @@ export async function getEvent(req, res, next) {
 
     const event = await Event.findOne({ _id: req.params.id, org: req.org._id })
     if (!event) return res.status(404).json({ error: 'Event not found' })
+
+    if (ensureEventDefaults(event)) await event.save()
 
     return res.json({ event })
   } catch (error) {

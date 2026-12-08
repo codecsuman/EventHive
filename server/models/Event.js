@@ -3,6 +3,7 @@ import mongoose from 'mongoose'
 export const EVENT_CATEGORIES = ['Conference', 'Workshop', 'Meetup', 'Hackathon', 'Webinar', 'Cultural', 'Sports', 'Other']
 export const EVENT_STATUSES = ['draft', 'published', 'closed']
 export const EVENT_MODES = ['online', 'offline']
+export const FORM_FIELD_TYPES = ['text', 'textarea', 'email', 'phone', 'number', 'dropdown', 'radio', 'checkbox', 'date']
 
 const organizerSchema = new mongoose.Schema(
   {
@@ -20,6 +21,79 @@ const contactSchema = new mongoose.Schema(
   },
   { _id: false },
 )
+
+const ticketCategorySchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 2,
+    maxlength: 50,
+  },
+  description: {
+    type: String,
+    trim: true,
+    maxlength: 200,
+    default: '',
+  },
+  quantity: {
+    type: Number,
+    required: true,
+    min: 1,
+  },
+  sold: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+})
+
+const formFieldSchema = new mongoose.Schema({
+  label: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 2,
+    maxlength: 100,
+  },
+  key: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true,
+    match: /^[a-z0-9_]+$/,
+  },
+  type: {
+    type: String,
+    required: true,
+    enum: FORM_FIELD_TYPES,
+  },
+  required: {
+    type: Boolean,
+    default: false,
+  },
+  placeholder: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+  options: {
+    type: [String],
+    default: [],
+  },
+  order: {
+    type: Number,
+    default: 0,
+  },
+  isDefault: {
+    type: Boolean,
+    default: false,
+  },
+})
 
 const eventSchema = new mongoose.Schema(
   {
@@ -102,6 +176,26 @@ const eventSchema = new mongoose.Schema(
       unique: true,
       sparse: true,
       trim: true,
+    },
+    registrationStart: {
+      type: Date,
+      default: undefined,
+    },
+    registrationEnd: {
+      type: Date,
+      default: undefined,
+    },
+    maxRegistrations: {
+      type: Number,
+      min: 1,
+    },
+    ticketCategories: {
+      type: [ticketCategorySchema],
+      default: [],
+    },
+    formFields: {
+      type: [formFieldSchema],
+      default: [],
     },
   },
   {
