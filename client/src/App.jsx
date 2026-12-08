@@ -2,9 +2,13 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import GuestRoute from './components/GuestRoute.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
+import CreateEvent from './pages/CreateEvent.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import EditEvent from './pages/EditEvent.jsx'
+import EventDetails from './pages/EventDetails.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
+import MyEvents from './pages/MyEvents.jsx'
 import Register from './pages/Register.jsx'
 
 export default function App() {
@@ -17,6 +21,10 @@ export default function App() {
           <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
           <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/events" element={<ProtectedRoute><MyEvents /></ProtectedRoute>} />
+          <Route path="/events/new" element={<ProtectedRoute><CreateEvent /></ProtectedRoute>} />
+          <Route path="/events/:id" element={<ProtectedRoute><EventDetails /></ProtectedRoute>} />
+          <Route path="/events/:id/edit" element={<ProtectedRoute><EditEvent /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

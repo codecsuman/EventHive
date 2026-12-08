@@ -13,7 +13,7 @@ export function validate(schema) {
 
     const errors = {}
     for (const issue of result.error.issues) {
-      const field = issue.path[0] ?? 'form'
+      const field = issue.path.length > 0 ? issue.path.join('.') : 'form'
       if (!errors[field]) errors[field] = issue.message
     }
 

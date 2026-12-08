@@ -1,6 +1,6 @@
 # EventHive
 
-EventHive is an event management and registration platform for organizations. Phase 0 connects a React home page to an Express API backed by a local MongoDB instance.
+EventHive is an event management and registration platform for organizations. Phase 2 adds organization authentication, event creation and editing, optional image uploads and an organization dashboard backed by a local MongoDB instance.
 
 ## Run locally
 
@@ -28,17 +28,19 @@ Open [the home page](http://localhost:5173). The connection card should show API
 
 React renders the user interface. Vite runs the development server and builds the client. Tailwind supplies the layout and styles. Express handles HTTP requests in Node.js. Mongoose connects the API to MongoDB.
 
-MongoDB fits the planned landing page and form builders because each event can have its own ordered sections, field definitions and ticket categories. The planned model has three collections.
+MongoDB fits the planned landing page and form builders because each event can have its own ordered sections, field definitions and ticket categories. The project uses three collections.
 
 | Collection | Relationship |
 | --- | --- |
-| Organization | Owns many events. |
-| Event | References its organization and embeds its sections, form fields and ticket categories. |
-| Registration | References one event and stores the selected ticket category and the participant’s answers. |
+| Organization | Owns many events and authenticates with a hashed password. |
+| Event | References its organization. Ticket categories and form fields will be embedded in a later phase. |
+| Registration | References one event and will store the selected ticket category and the participant’s answers. |
 
 ## Scope and assumptions
 
-Phase 0 covers environment selection, database startup, the health endpoint and the responsive connection page. Authentication, organization accounts and the remaining Core modules are pending. The next phase is organization authentication with JWT and bcrypt. Later phases will use Cloudinary for uploads and Nodemailer with SMTP for confirmation emails.
+Phase 1 covers organization registration, login, logout, JWT protection, bcrypt password hashing and an optional Cloudinary logo. Phase 2 covers event create, list, edit and delete with organization-scoped ownership checks, optional banner and logo uploads, and dashboard counts. Later phases will add ticket categories, dynamic registration forms, public landing pages and registration.
+
+An **active event** means its status is `published` and its date is today or later. Every event query is filtered by `org: req.org._id`, so one organization can never read or change another organization’s events.
 
 All three environments initially target this computer so the modes can be tested locally. Each server mode has its own database name and JWT secret. Deployment URLs and provider credentials belong in the corresponding private environment files.
 
