@@ -15,12 +15,12 @@ export default function SponsorsSection({ section, muted }) {
   return (
     <SectionFrame id="section-sponsors" title={section.title} muted={muted}>
       {items.length === 0 ? (
-        <p className="text-sm text-stone-500">Sponsor details coming soon.</p>
+        <p className="text-sm text-[color:var(--soft-text)]">Sponsor details coming soon.</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, index) => {
             const card = (
-              <div className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition group-hover:border-amber-300">
+              <div className="flex items-center gap-3 rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition hover:border-[color:var(--primary)]">
                 {item.logo ? (
                   <img
                     src={item.logo}
@@ -29,11 +29,17 @@ export default function SponsorsSection({ section, muted }) {
                     className="h-12 w-12 rounded-lg object-contain"
                   />
                 ) : (
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-stone-100 text-sm font-bold text-stone-600">
+                  <span
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-lg text-sm font-bold"
+                    style={{
+                      backgroundColor: 'color-mix(in srgb, var(--primary) 14%, transparent)',
+                      color: 'var(--primary)',
+                    }}
+                  >
                     {initials(item.name)}
                   </span>
                 )}
-                <span className="font-medium text-stone-900">{item.name || 'Sponsor'}</span>
+                <span className="font-medium text-[var(--page-text)]">{item.name || 'Sponsor'}</span>
               </div>
             )
 

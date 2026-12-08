@@ -1,9 +1,12 @@
 export default function SectionFrame({ id, title, muted = false, children }) {
   return (
-    <section id={id} className={muted ? 'bg-stone-50' : 'bg-white'}>
+    <section
+      id={id}
+      style={{ backgroundColor: muted ? 'var(--muted-bg)' : 'var(--page-bg)' }}
+    >
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         {title && (
-          <h2 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl" style={{ color: 'var(--page-text)' }}>
             {title}
           </h2>
         )}

@@ -13,6 +13,8 @@ import EventManagement from './pages/EventManagement.jsx'
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import MyEvents from './pages/MyEvents.jsx'
+import PublicEvent from './pages/PublicEvent.jsx'
+import RegistrationConfirmation from './pages/RegistrationConfirmation.jsx'
 import Register from './pages/Register.jsx'
 
 export default function App() {
@@ -24,6 +26,8 @@ export default function App() {
           <Route path="/status" element={<Home />} />
           <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
           <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
+          <Route path="/event/:slug" element={<PublicEvent />} />
+          <Route path="/event/:slug/confirmation" element={<RegistrationConfirmation />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/events" element={<ProtectedRoute><MyEvents /></ProtectedRoute>} />
           <Route path="/events/new" element={<ProtectedRoute><CreateEvent /></ProtectedRoute>} />

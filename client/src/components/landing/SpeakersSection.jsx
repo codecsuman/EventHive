@@ -17,13 +17,13 @@ export default function SpeakersSection({ section, muted }) {
   return (
     <SectionFrame id="section-speakers" title={section.title} muted={muted}>
       {items.length === 0 ? (
-        <p className="text-sm text-stone-500">Speaker announcements coming soon.</p>
+        <p className="text-sm text-[color:var(--soft-text)]">Speaker announcements coming soon.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, index) => (
             <article
               key={index}
-              className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm"
+              className="rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-5 shadow-sm"
             >
               <div className="flex items-center gap-3">
                 {item.photo ? (
@@ -34,18 +34,24 @@ export default function SpeakersSection({ section, muted }) {
                     className="h-14 w-14 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-amber-100 text-lg font-bold text-amber-700">
+                  <span
+                    className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-lg font-bold"
+                    style={{
+                      backgroundColor: 'color-mix(in srgb, var(--primary) 16%, transparent)',
+                      color: 'var(--primary)',
+                    }}
+                  >
                     {initials(item.name)}
                   </span>
                 )}
                 <div className="min-w-0">
-                  <h3 className="truncate font-semibold text-stone-900">{item.name || 'Speaker'}</h3>
-                  {item.role && <p className="text-sm text-stone-500">{item.role}</p>}
+                  <h3 className="truncate font-semibold text-[var(--page-text)]">{item.name || 'Speaker'}</h3>
+                  {item.role && <p className="text-sm text-[color:var(--soft-text)]">{item.role}</p>}
                 </div>
               </div>
 
               {item.bio && (
-                <p className="mt-4 whitespace-pre-line text-sm leading-6 text-stone-600">
+                <p className="mt-4 whitespace-pre-line text-sm leading-6 text-[color:var(--muted-text)]">
                   {item.bio}
                 </p>
               )}

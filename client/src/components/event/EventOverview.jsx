@@ -1,6 +1,7 @@
 import { Link, useOutletContext } from 'react-router-dom'
 import StatusBadge from '../StatusBadge.jsx'
 import { formatEventDate } from '../../utils/eventForm.js'
+import PublishPanel from './PublishPanel.jsx'
 
 function StatBox({ label, value, hint }) {
   return (
@@ -31,6 +32,8 @@ export default function EventOverview() {
 
   return (
     <div className="space-y-6">
+      <PublishPanel />
+
       <article className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
         {event.banner ? (
           <img src={event.banner} alt="" className="h-44 w-full object-cover sm:h-60" />

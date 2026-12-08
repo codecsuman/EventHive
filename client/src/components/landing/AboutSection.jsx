@@ -6,11 +6,11 @@ export default function AboutSection({ section, muted }) {
   return (
     <SectionFrame id="section-about" title={section.title} muted={muted}>
       {text ? (
-        <p className="max-w-3xl whitespace-pre-line text-base leading-7 text-stone-600">
+        <p className="max-w-3xl whitespace-pre-line text-base leading-7 text-[color:var(--muted-text)]">
           {text}
         </p>
       ) : (
-        <p className="text-sm text-stone-500">Details coming soon.</p>
+        <p className="text-sm text-[color:var(--soft-text)]">Details coming soon.</p>
       )}
     </SectionFrame>
   )

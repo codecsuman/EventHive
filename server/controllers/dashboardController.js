@@ -41,7 +41,7 @@ export async function getDashboard(req, res, next) {
       recentRegistrations: recentRegistrations.map((registration) => ({
         _id: registration._id,
         registrationId: registration.registrationId,
-        ticketCategory: registration.ticketCategory,
+        ticketCategory: registration.ticketCategoryName || registration.ticketCategory,
         createdAt: registration.createdAt,
         eventName: registration.event?.name ?? 'Deleted event',
         event: registration.event

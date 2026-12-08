@@ -1,4 +1,11 @@
 import mongoose from 'mongoose'
+import {
+  DEFAULT_THEME,
+  THEME_BUTTON_STYLES,
+  THEME_FONTS,
+  THEME_PAGE_MODES,
+  THEME_TEMPLATES,
+} from '../utils/themeDefaults.js'
 
 export const EVENT_CATEGORIES = ['Conference', 'Workshop', 'Meetup', 'Hackathon', 'Webinar', 'Cultural', 'Sports', 'Other']
 export const EVENT_STATUSES = ['draft', 'published', 'closed']
@@ -124,6 +131,37 @@ const pageContentSchema = new mongoose.Schema(
   { _id: false },
 )
 
+const themeSchema = new mongoose.Schema(
+  {
+    template: {
+      type: String,
+      enum: THEME_TEMPLATES,
+      default: DEFAULT_THEME.template,
+    },
+    primaryColor: {
+      type: String,
+      default: DEFAULT_THEME.primaryColor,
+      match: /^#[0-9A-Fa-f]{6}$/,
+    },
+    fontFamily: {
+      type: String,
+      enum: THEME_FONTS,
+      default: DEFAULT_THEME.fontFamily,
+    },
+    pageMode: {
+      type: String,
+      enum: THEME_PAGE_MODES,
+      default: DEFAULT_THEME.pageMode,
+    },
+    buttonStyle: {
+      type: String,
+      enum: THEME_BUTTON_STYLES,
+      default: DEFAULT_THEME.buttonStyle,
+    },
+  },
+  { _id: false },
+)
+
 const pageSectionSchema = new mongoose.Schema({
   type: {
     type: String,
@@ -228,8 +266,6 @@ const eventSchema = new mongoose.Schema(
     },
     slug: {
       type: String,
-      unique: true,
-      sparse: true,
       trim: true,
     },
     registrationStart: {
@@ -260,9 +296,14 @@ const eventSchema = new mongoose.Schema(
       type: [pageSectionSchema],
       default: [],
     },
+    theme: {
+      type: themeSchema,
+      default: () => ({ ...DEFAULT_THEME }),
+    },
   },
   {
     timestamps: true,
+    optimisticConcurrency: true,
     toJSON: {
       transform: (_document, returned) => {
         delete returned.__v
@@ -273,5 +314,6 @@ const eventSchema = new mongoose.Schema(
 )
 
 eventSchema.index({ org: 1, createdAt: -1 })
+eventSchema.index({ slug: 1 }, { unique: true, sparse: true })
 
 export const Event = mongoose.model('Event', eventSchema)

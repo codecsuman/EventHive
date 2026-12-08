@@ -10,12 +10,12 @@ export default function VenueSection({ section, muted }) {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-3">
           {address ? (
-            <p className="whitespace-pre-line text-base font-medium text-stone-900">{address}</p>
+            <p className="whitespace-pre-line text-base font-medium text-[var(--page-text)]">{address}</p>
           ) : (
-            <p className="text-sm text-stone-500">Venue details coming soon.</p>
+            <p className="text-sm text-[color:var(--soft-text)]">Venue details coming soon.</p>
           )}
           {notes && (
-            <p className="max-w-2xl whitespace-pre-line text-sm leading-6 text-stone-600">
+            <p className="max-w-2xl whitespace-pre-line text-sm leading-6 text-[color:var(--muted-text)]">
               {notes}
             </p>
           )}
@@ -26,7 +26,7 @@ export default function VenueSection({ section, muted }) {
             href={mapLink}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex shrink-0 items-center rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 shadow-sm transition hover:border-amber-400 hover:text-stone-950"
+            className="inline-flex shrink-0 items-center rounded-lg border border-[color:var(--border-color)] bg-[var(--card-bg)] px-4 py-2 text-sm font-semibold text-[var(--page-text)] shadow-sm transition hover:border-[color:var(--primary)]"
           >
             Open in maps →
           </a>

@@ -13,6 +13,12 @@ import {
   updateEventTickets,
 } from '../controllers/eventSettingsController.js'
 import { getEventPage, updateEventPage } from '../controllers/landingPageController.js'
+import {
+  closeEvent,
+  publishEvent,
+  reopenEvent,
+  unpublishEvent,
+} from '../controllers/publishController.js'
 import { protect } from '../middleware/authMiddleware.js'
 import { loadOwnedEvent } from '../middleware/loadOwnedEvent.js'
 import { normalizeEventBody } from '../middleware/normalizeEventBody.js'
@@ -38,6 +44,11 @@ eventRouter.get('/', listEvents)
 
 eventRouter.get('/:id/page', loadOwnedEvent, getEventPage)
 eventRouter.put('/:id/page', loadOwnedEvent, validate(pageSettingsSchema), updateEventPage)
+
+eventRouter.post('/:id/publish', loadOwnedEvent, publishEvent)
+eventRouter.post('/:id/unpublish', loadOwnedEvent, unpublishEvent)
+eventRouter.post('/:id/close', loadOwnedEvent, closeEvent)
+eventRouter.post('/:id/reopen', loadOwnedEvent, reopenEvent)
 
 eventRouter.get('/:id/tickets', loadOwnedEvent, getEventTickets)
 eventRouter.put('/:id/tickets', loadOwnedEvent, validate(ticketSettingsSchema), updateEventTickets)

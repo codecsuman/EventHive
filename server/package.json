@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "test": "node --test",
     "dev": "cross-env APP_ENV=local nodemon index.js",
     "demo": "cross-env APP_ENV=demo node index.js",
     "start": "cross-env APP_ENV=production node index.js"
@@ -20,9 +21,11 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.0.0",
     "multer": "^2.5.0",
+    "nodemailer": "^10.6.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "mongodb-memory-server-core": "^12.0.0",
     "nodemon": "^3.1.0"
   }
 }

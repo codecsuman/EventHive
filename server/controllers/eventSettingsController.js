@@ -1,9 +1,9 @@
 import { Registration } from '../models/Registration.js'
 import { dateKey } from '../utils/dates.js'
 import { ensureEventDefaults } from '../utils/eventDefaults.js'
+import { safeFieldKey } from '../validators/registration.js'
 
 const OPTION_TYPES = new Set(['dropdown', 'radio', 'checkbox'])
-const KEY_PATTERN = /^[a-z0-9_]+$/
 
 function validationError(res, errors) {
   return res.status(422).json({
@@ -188,9 +188,9 @@ export async function updateEventForm(req, res, next) {
       else if (existing) key = existing.key
       else key = uniqueKey(slugifyKey(input.label), usedKeys)
 
-      if (!KEY_PATTERN.test(key)) {
+      if (!safeFieldKey(key)) {
         return validationError(res, {
-          [`formFields.${index}.key`]: 'Key can only contain lowercase letters, numbers and underscores.',
+          [`formFields.${index}.key`]: 'Choose a non-reserved key containing lowercase letters, numbers and underscores.',
         })
       }
 

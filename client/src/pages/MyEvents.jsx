@@ -5,6 +5,7 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import Navbar from '../components/Navbar.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 import { EVENT_STATUSES, formatEventDate } from '../utils/eventForm.js'
+import { publicEventUrl } from '../utils/publicEvent.js'
 
 function ListSkeleton() {
   return (
@@ -187,6 +188,16 @@ export default function MyEvents() {
                     >
                       View
                     </Link>
+                    {(event.status === 'published' || event.status === 'closed') && publicEventUrl(event) && (
+                      <a
+                        href={publicEventUrl(event)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-lg border border-emerald-200 px-3 py-1.5 text-sm font-medium text-emerald-800 transition hover:bg-emerald-50"
+                      >
+                        View public page
+                      </a>
+                    )}
                     <Link
                       to={`/events/${event._id}/edit`}
                       className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100"

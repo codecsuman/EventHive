@@ -1,4 +1,11 @@
+import { useEffect } from 'react'
 import { formatEventDate } from '../../utils/eventForm.js'
+import {
+  buttonRadiusClass,
+  googleFontHref,
+  normalizeTheme,
+  themeStyleObject,
+} from '../../utils/theme.js'
 import AboutSection from './AboutSection.jsx'
 import ContactSection from './ContactSection.jsx'
 import FaqsSection from './FaqsSection.jsx'
@@ -21,8 +28,11 @@ export default function LandingPage({
   event = {},
   pageContent = {},
   sections = [],
+  theme = {},
+  registration = null,
   preview = false,
 }) {
+  const themeValue = normalizeTheme(theme)
   const heading = pageContent.heroHeading || event.name || 'Event'
   const showEventName = Boolean(event.name && event.name !== heading)
   const highlights = (pageContent.highlights ?? []).filter((item) => item?.trim())
@@ -31,20 +41,44 @@ export default function LandingPage({
   const visibleSections = [...(Array.isArray(sections) ? sections : [])]
     .filter((section) => section && section.visible !== false)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  const radiusClass = buttonRadiusClass(themeValue.buttonStyle)
+  const pageStyles = themeStyleObject(themeValue)
+
+  useEffect(() => {
+    const href = googleFontHref(themeValue.fontFamily)
+    let link = document.getElementById('eventhive-theme-font')
+
+    if (!link) {
+      link = document.createElement('link')
+      link.id = 'eventhive-theme-font'
+      link.rel = 'stylesheet'
+      document.head.appendChild(link)
+    }
+
+    if (link.getAttribute('href') !== href) link.setAttribute('href', href)
+  }, [themeValue.fontFamily])
 
   return (
-    <div className="bg-white">
+    <div
+      className="min-h-screen bg-[var(--page-bg)] text-[var(--page-text)]"
+      style={pageStyles}
+    >
       <header className="relative isolate overflow-hidden bg-stone-950 text-white">
         {event.banner ? (
           <img
             src={event.banner}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-30"
+            className="absolute inset-0 h-full w-full object-cover opacity-35"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-stone-950 via-stone-900 to-amber-800" />
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `linear-gradient(135deg, ${themeValue.primaryColor} 0%, #1e293b 55%, #0f172a 100%)`,
+            }}
+          />
         )}
-        <div className="absolute inset-0 bg-stone-950/35" />
+        <div className="absolute inset-0 bg-stone-950/40" />
 
         <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <div className="max-w-3xl">
@@ -76,7 +110,7 @@ export default function LandingPage({
             )}
 
             {showEventName && (
-              <p className="mt-6 text-sm font-semibold uppercase tracking-[0.2em] text-amber-200">
+              <p className="mt-6 text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
                 {event.name}
               </p>
             )}
@@ -86,7 +120,7 @@ export default function LandingPage({
             </h1>
 
             {pageContent.heroSubheading && (
-              <p className="mt-4 whitespace-pre-line text-base leading-7 text-stone-200 sm:text-lg">
+              <p className="mt-4 whitespace-pre-line text-base leading-7 text-white/80 sm:text-lg">
                 {pageContent.heroSubheading}
               </p>
             )}
@@ -98,7 +132,7 @@ export default function LandingPage({
                     key={index}
                     className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-sm"
                   >
-                    <span className="text-amber-300">✓</span>
+                    <span className="text-white/80">✓</span>
                     {highlight}
                   </li>
                 ))}
@@ -109,7 +143,11 @@ export default function LandingPage({
               <a
                 href="#registration"
                 onClick={preview ? (clickEvent) => clickEvent.preventDefault() : undefined}
-                className="inline-flex rounded-lg bg-amber-500 px-5 py-3 text-sm font-semibold text-stone-950 shadow-lg shadow-amber-950/20 transition hover:bg-amber-400"
+                className={`inline-flex px-5 py-3 text-sm font-semibold shadow-lg transition hover:opacity-90 ${radiusClass}`}
+                style={{
+                  backgroundColor: 'var(--primary)',
+                  color: 'var(--primary-contrast)',
+                }}
               >
                 {ctaText}
               </a>
@@ -132,16 +170,24 @@ export default function LandingPage({
         )
       })}
 
-      <section id="registration" className="bg-stone-100">
-        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center shadow-sm">
-            <p className="text-sm font-semibold text-stone-600">
-              Registration form appears here
-            </p>
-            <p className="mt-1 text-xs text-stone-400">
-              Attendee registration will be connected in Phase 5A.
-            </p>
-          </div>
+      <section id="registration" style={{ backgroundColor: 'var(--muted-bg)' }}>
+        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+          {registration ?? (
+            <div
+              className="rounded-2xl border border-dashed p-8 text-center shadow-sm"
+              style={{
+                borderColor: 'var(--border-color)',
+                backgroundColor: 'var(--card-bg)',
+              }}
+            >
+              <p className="text-sm font-semibold" style={{ color: 'var(--muted-text)' }}>
+                Registration form appears here
+              </p>
+              <p className="mt-1 text-xs" style={{ color: 'var(--soft-text)' }}>
+                Attendee registration will be connected in Phase 5B.
+              </p>
+            </div>
+          )}
         </div>
       </section>
     </div>

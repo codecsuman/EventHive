@@ -11,6 +11,7 @@ import {
   defaultLandingSections,
   defaultPageContent,
 } from '../utils/landingPageDefaults.js'
+import { withPublicUrl } from '../utils/publicUrl.js'
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -103,7 +104,7 @@ export async function createEvent(req, res, next) {
       sections: defaultLandingSections(fields),
     })
 
-    return res.status(201).json({ event })
+    return res.status(201).json({ event: withPublicUrl(event) })
   } catch (error) {
     next(error)
   }
@@ -134,7 +135,7 @@ export async function listEvents(req, res, next) {
     ])
 
     return res.json({
-      events,
+      events: events.map(withPublicUrl),
       pagination: {
         page,
         limit,
@@ -158,7 +159,7 @@ export async function getEvent(req, res, next) {
 
     if (ensureEventDefaults(event)) await event.save()
 
-    return res.json({ event })
+    return res.json({ event: withPublicUrl(event) })
   } catch (error) {
     next(error)
   }
@@ -185,7 +186,7 @@ export async function updateEvent(req, res, next) {
     if (images.logo) event.logo = images.logo
 
     await event.save()
-    return res.json({ event })
+    return res.json({ event: withPublicUrl(event) })
   } catch (error) {
     next(error)
   }

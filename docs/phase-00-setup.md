@@ -28,18 +28,20 @@ Set the database at the end of each server file’s `MONGO_URI` according to thi
 | demo | eventhive_demo | `npm run demo` | `npm run build:demo` |
 | production | eventhive_prod | `npm start` | `npm run build` |
 
-The server scripts set `APP_ENV` using `cross-env`. Running `node index.js` with no selector also loads local. The selected file must contain every key listed below. Missing settings stop startup and the error identifies the file and key.
+The server scripts set `APP_ENV` using `cross-env`. Running `node index.js` with no selector also loads local. After configuring the private production file, copy its settings into `server/.env.local`, then set `PORT=5001` and `MONGO_URI=mongodb://127.0.0.1:27017/eventhive_local` there. Set `VITE_API_URL=http://localhost:5001/api` in `client/.env.local`. Each mode reads its own file at startup.
+
+Demo and production require the full list below. This workspace uses Atlas for the production database and Mailtrap Email Sandbox on port 2525 for production-mode email testing. Sandbox messages go to the Mailtrap inbox. When deploying to separate origins, set the public frontend origin in `CLIENT_URL` and the backend address including `/api` in the client’s `VITE_API_URL`, then rebuild the client.
 
 | Server settings | What to put there |
 | --- | --- |
-| PORT | API port, initially 5000. |
+| PORT | API port, 5001 for local and 5000 for production in this workspace. |
 | MONGO_URI | Connection string including the database name for this mode. |
-| JWT_SECRET, JWT_EXPIRES_IN | A separate random signing secret for each mode and an expiry such as `1d`. On a fresh clone, generate each secret with `node -p "require('node:crypto').randomBytes(48).toString('hex')"` and paste it into the matching private file. |
+| JWT_SECRET, JWT_EXPIRES_IN | The JWT signing secret and token lifetime. Local and production use the same configured values in this workspace. |
 | CLIENT_URL | Exact browser origin permitted by CORS, initially `http://localhost:5173`. |
 | CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET | Cloudinary settings. The supplied example values are sufficient for the health check. |
 | SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_FROM | SMTP server, port, login and sender. Mailtrap sandbox credentials can be filled in for the email phase. |
 
-The client uses one public setting, `VITE_API_URL`, initially `http://localhost:5000/api`. Vite reads `.env.local` during development. The demo and production builds use the value in their respective mode files. Set those URLs before building for a hosted API. Everything prefixed with `VITE_` can be read by the browser.
+The client uses one public setting, `VITE_API_URL`. Vite reads `.env.local` during development. The demo and production builds use the value in their respective mode files. Set those URLs before building for a hosted API. Everything prefixed with `VITE_` can be read by the browser.
 
 ## 3. Start the server
 
@@ -51,7 +53,7 @@ npm ci
 npm run dev
 ```
 
-Open [the health endpoint](http://localhost:5000/api/health). Expect the following JSON.
+Open [the health endpoint](http://localhost:5001/api/health). Expect the following JSON.
 
 ```json
 {"status":"ok","env":"local"}
@@ -73,7 +75,7 @@ Open [the home page](http://localhost:5173). It displays a loading message while
 
 ## 5. Check the other modes and Git
 
-Stop the local API before starting another mode on port 5000. From `server/`, use the command in the mode table and check the same health URL for `demo` or `production`. From `client/`, run each build command. Each produces a static site in `client/dist/`.
+From `server/`, start demo or production using the command in the mode table, then open `/api/health` on that mode’s configured port. From `client/`, run each build command. Each produces a static site in `client/dist/`.
 
 From the repository root, verify the six private files are ignored and the two example files are tracked.
 
