@@ -4,6 +4,7 @@ export const EVENT_CATEGORIES = ['Conference', 'Workshop', 'Meetup', 'Hackathon'
 export const EVENT_STATUSES = ['draft', 'published', 'closed']
 export const EVENT_MODES = ['online', 'offline']
 export const FORM_FIELD_TYPES = ['text', 'textarea', 'email', 'phone', 'number', 'dropdown', 'radio', 'checkbox', 'date']
+export const PAGE_SECTION_TYPES = ['about', 'schedule', 'speakers', 'sponsors', 'venue', 'faqs', 'contact']
 
 const organizerSchema = new mongoose.Schema(
   {
@@ -92,6 +93,60 @@ const formFieldSchema = new mongoose.Schema({
   isDefault: {
     type: Boolean,
     default: false,
+  },
+})
+
+const pageContentSchema = new mongoose.Schema(
+  {
+    heroHeading: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+      default: '',
+    },
+    heroSubheading: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: '',
+    },
+    highlights: {
+      type: [String],
+      default: [],
+    },
+    ctaText: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+      default: 'Register Now',
+    },
+  },
+  { _id: false },
+)
+
+const pageSectionSchema = new mongoose.Schema({
+  type: {
+    type: String,
+    required: true,
+    enum: PAGE_SECTION_TYPES,
+  },
+  title: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 100,
+  },
+  content: {
+    type: mongoose.Schema.Types.Mixed,
+    default: {},
+  },
+  visible: {
+    type: Boolean,
+    default: true,
+  },
+  order: {
+    type: Number,
+    default: 0,
   },
 })
 
@@ -195,6 +250,14 @@ const eventSchema = new mongoose.Schema(
     },
     formFields: {
       type: [formFieldSchema],
+      default: [],
+    },
+    pageContent: {
+      type: pageContentSchema,
+      default: () => ({}),
+    },
+    sections: {
+      type: [pageSectionSchema],
       default: [],
     },
   },

@@ -7,6 +7,10 @@ import {
   defaultTicketCategories,
   ensureEventDefaults,
 } from '../utils/eventDefaults.js'
+import {
+  defaultLandingSections,
+  defaultPageContent,
+} from '../utils/landingPageDefaults.js'
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -86,14 +90,17 @@ export async function createEvent(req, res, next) {
       return uploadFailureResponse(res)
     }
 
+    const fields = eventFields(req.body)
     const event = await Event.create({
-      ...eventFields(req.body),
+      ...fields,
       org: req.org._id,
       banner: images.banner,
       logo: images.logo,
       status: 'draft',
       ticketCategories: defaultTicketCategories(),
       formFields: defaultFormFields(),
+      pageContent: defaultPageContent(fields),
+      sections: defaultLandingSections(fields),
     })
 
     return res.status(201).json({ event })

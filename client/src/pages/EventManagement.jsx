@@ -119,6 +119,9 @@ export default function EventManagement() {
               <NavLink to={`/events/${event._id}/form`} className={tabClass}>
                 Registration Form
               </NavLink>
+              <NavLink to={`/events/${event._id}/page`} className={tabClass}>
+                Landing Page
+              </NavLink>
             </nav>
 
             <div className="mt-6">
