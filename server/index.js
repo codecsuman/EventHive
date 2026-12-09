@@ -23,6 +23,8 @@ app.use((_req, res) => res.status(404).json({ error: 'Route not found.' }))
 app.use(errorHandler)
 
 async function start() {
+  console.log(`CORS origin: ${env.CLIENT_URL}`)
+
   try {
     await connectDatabase()
   } catch (error) {

@@ -2,8 +2,6 @@ import dns from 'node:dns'
 import mongoose from 'mongoose'
 import { env } from './env.js'
 
-const DEFAULT_SERVER_SELECTION_TIMEOUT_MS = 10_000
-const DEFAULT_CONNECT_TIMEOUT_MS = 10_000
 const DEFAULT_DNS_SERVERS = ['1.1.1.1', '8.8.8.8']
 
 let hasConnected = false
@@ -25,14 +23,14 @@ function srvHost(uri) {
   return match?.[1]
 }
 
-function positiveNumber(key, fallback) {
-  const value = Number(process.env[key])
-  return Number.isFinite(value) && value > 0 ? value : fallback
+function mongoHost(uri) {
+  const masked = maskCredentials(uri)
+  const match = /^mongodb(?:\+srv)?:\/\/(?:[^@/]+@)?([^/?]+)/i.exec(masked)
+  return match?.[1] ?? 'unknown'
 }
 
 function configuredDnsServers() {
-  const configured = process.env.DNS_SERVERS?.trim()
-  const servers = configured ? configured.split(',') : DEFAULT_DNS_SERVERS
+  const servers = env.DNS_SERVERS ? env.DNS_SERVERS.split(',') : DEFAULT_DNS_SERVERS
   return servers.map(server => server.trim()).filter(Boolean)
 }
 
@@ -122,19 +120,21 @@ export async function connectDatabase() {
     return mongoose.connection
   }
 
+  console.log(`Environment: server/${env.ENV_FILE} (APP_ENV=${env.APP_ENV})`)
+  console.log(`MongoDB host: ${mongoHost(env.MONGO_URI)}`)
+  console.log(`MongoDB timeouts: serverSelection=${env.MONGO_SERVER_SELECTION_TIMEOUT_MS}ms, connect=${env.MONGO_CONNECT_TIMEOUT_MS}ms; DNS_SERVERS=${env.DNS_SERVERS ?? DEFAULT_DNS_SERVERS.join(',')}`)
+
   try {
     await prepareSrvLookup(env.MONGO_URI)
-    const serverSelectionTimeoutMS = positiveNumber('MONGO_SERVER_SELECTION_TIMEOUT_MS', DEFAULT_SERVER_SELECTION_TIMEOUT_MS)
     await mongoose.connect(env.MONGO_URI, {
-      serverSelectionTimeoutMS,
-      connectTimeoutMS: positiveNumber('MONGO_CONNECT_TIMEOUT_MS', DEFAULT_CONNECT_TIMEOUT_MS),
+      serverSelectionTimeoutMS: env.MONGO_SERVER_SELECTION_TIMEOUT_MS,
+      connectTimeoutMS: env.MONGO_CONNECT_TIMEOUT_MS,
     })
     hasConnected = true
     console.log(`MongoDB connected (${env.APP_ENV}) to database "${mongoose.connection.name}".`)
     return mongoose.connection
   } catch (error) {
-    const timeout = positiveNumber('MONGO_SERVER_SELECTION_TIMEOUT_MS', DEFAULT_SERVER_SELECTION_TIMEOUT_MS)
-    console.error(`MongoDB connection failed (${env.APP_ENV}, server selection timeout ${timeout}ms).`)
+    console.error(`MongoDB connection failed (${env.APP_ENV}, server selection timeout ${env.MONGO_SERVER_SELECTION_TIMEOUT_MS}ms).`)
     console.error(describeConnectionError(error))
     throw new Error(
       `MongoDB connection failed for the ${env.APP_ENV} environment. See the details above.`,

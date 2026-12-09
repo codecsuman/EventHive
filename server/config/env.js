@@ -65,17 +65,34 @@ function parsePort(key) {
   return port
 }
 
+const DEFAULT_SERVER_SELECTION_TIMEOUT_MS = 10_000
+const DEFAULT_CONNECT_TIMEOUT_MS = 10_000
+
+function optionalPositiveInteger(key, fallback) {
+  const raw = values[key]
+  if (raw === undefined || String(raw).trim() === '') return fallback
+  const parsed = Number(raw)
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new Error(`${key} in server/${filename} must be a positive integer number of milliseconds.`)
+  }
+  return parsed
+}
+
 export const env = {
   ...values,
   APP_ENV: appEnv,
+  ENV_FILE: filename,
   PORT: parsePort('PORT'),
   SMTP_PORT: values.SMTP_PORT ? parsePort('SMTP_PORT') : undefined,
+  MONGO_SERVER_SELECTION_TIMEOUT_MS: optionalPositiveInteger('MONGO_SERVER_SELECTION_TIMEOUT_MS', DEFAULT_SERVER_SELECTION_TIMEOUT_MS),
+  MONGO_CONNECT_TIMEOUT_MS: optionalPositiveInteger('MONGO_CONNECT_TIMEOUT_MS', DEFAULT_CONNECT_TIMEOUT_MS),
+  DNS_SERVERS: values.DNS_SERVERS?.trim() || undefined,
 }
 
 // Make the resolved settings available through process.env as well. Existing
 // shell variables are never replaced by values from the environment file.
 for (const [key, value] of Object.entries(env)) {
-  if (key !== 'APP_ENV' && process.env[key] === undefined && value !== undefined) {
+  if (key !== 'APP_ENV' && key !== 'ENV_FILE' && process.env[key] === undefined && value !== undefined) {
     process.env[key] = String(value)
   }
 }
