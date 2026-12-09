@@ -4,6 +4,8 @@ EventHive is a full-stack event management and registration platform for organiz
 
 All registrations are free, so there is no payment gateway.
 
+> **Project status: complete.** All core modules (1–9) and the cross-cutting UI/UX requirements are implemented end to end. The production client build succeeds and the server test suite passes with 9 of 9 tests. Bonus modules (10 and the bonus-marked items) were intentionally left out, as explained below.
+
 ## What is complete
 
 | Assignment module | Status |
@@ -17,9 +19,32 @@ All registrations are free, so there is no payment gateway.
 | 7. Publishing and public link | Complete: unique readable slug, public page without login, publish, unpublish, close and reopen registrations. |
 | 8. Participant registration | Complete: saved answers, unique registration ID, ticket category, confirmation page, confirmation email, duplicate prevention, transaction-safe seat allocation and rate limiting. |
 | 9. Event management dashboard | Complete: registration totals, per-category counts, seats remaining, participant details, search by name/email/phone, ticket and date filters, CSV export, edit/publish/close/delete actions. |
+| 10. Admin panel (bonus) | Skipped: optional bonus module, not required by the brief. |
 | 11. UI and UX | Complete: responsive layouts, loading skeletons, empty states, field-level errors, accessible labels and mobile-friendly navigation. |
 
-Bonus items that are intentionally **not** included: platform admin panel, QR ticket download, drag-and-drop section ordering (up/down buttons are used), extra landing-page templates, registration charts and file-upload form fields.
+### Features completed
+
+- Organization sign-up, login, logout, JWT sessions and organization-scoped access control enforced on the server.
+- Dashboard with event and registration totals, upcoming/past events, recent registrations and a create-event shortcut.
+- Full event CRUD with banner/logo uploads, online/offline mode, venue or meeting link, organizer and contact details.
+- No-code landing-page builder with seven section types, reordering, live preview and theme controls (template, colour, font, light/dark mode, button style).
+- Dynamic registration form builder with nine field types, required flags, custom options and server-side validation.
+- Multiple ticket categories with per-category and event-wide capacity, registration windows, remaining-seat display and automatic closure.
+- Unique readable public slug, publish/unpublish/close/reopen actions and a public page that needs no login.
+- Transaction-safe participant registration with a unique registration ID, saved answers, duplicate prevention, confirmation page, confirmation email and rate limiting.
+- Participant management with per-category stats, search, filters, pagination, expandable full details and CSV export.
+- UI polish across the app: responsive layouts, loading and empty states, inline validation messages and keyboard-accessible controls.
+
+### Features skipped
+
+Bonus items that are intentionally **not** included:
+
+- Platform admin panel (Module 10).
+- QR-code ticket download.
+- Drag-and-drop section ordering (accessible up/down buttons are used instead).
+- Additional landing-page templates beyond the default template.
+- Registrations-over-time charts.
+- File-upload registration fields.
 
 ## Tech stack
 
@@ -128,7 +153,34 @@ cd server
 npm test
 ```
 
-The tests start isolated MongoDB instances through `mongodb-memory-server-core`; the registration test uses a replica set so its transaction path is covered. On Windows, the first run downloads a MongoDB binary. To reuse an installed binary, set `MONGOMS_SYSTEM_BINARY` to the absolute path of `mongod`.
+The tests start isolated MongoDB instances through `mongodb-memory-server-core`; the registration test uses a replica set so its transaction path is covered. On Windows, the first run downloads a MongoDB binary. To reuse an installed binary, set `MONGOMS_SYSTEM_BINARY` to the absolute path of `mongod`:
+
+```powershell
+$env:MONGOMS_SYSTEM_BINARY = 'C:\Program Files\MongoDB\Server\8.3\bin\mongod.exe'
+npm test
+```
+
+The suite currently runs **9 tests with 0 failures**, covering authentication, dynamic form validation, registration transactions and concurrency, visibility and capacity rules, participant search/filter/pagination, CSV export, theme persistence and cross-organization access denial.
+
+### 6. Verify the production build
+
+```powershell
+cd client
+npm run build
+```
+
+The build completes with no errors and writes the static bundle to `client/dist`.
+
+## Deliverables
+
+| Deliverable | Status |
+| --- | --- |
+| GitHub repository | Source is committed in this repository with a step-by-step commit history. |
+| README | This document: overview, stack rationale, setup, schema, credentials, completed/skipped features, assumptions and limitations. |
+| `.env.example` files | Present in `server/` and `client/`; real `.env.*` files are ignored by Git. |
+| Test credentials | Demo organization: `demo@eventhive.test` / `Demo1234` (created by `npm run seed`). No admin account because the admin panel is a bonus item that was not built. |
+| Live deployment | Not included; the app is verified locally with the steps above. |
+| Demo video | Not included; the walkthrough flow is covered by the setup steps and demo seed data. |
 
 ## Database design
 
