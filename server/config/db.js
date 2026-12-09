@@ -93,7 +93,15 @@ function describeConnectionError(error) {
     lower.includes('whitelist') || lower.includes('not allowed') ||
     lower.includes('tlsv1 alert') || lower.includes('server selection')
   ) {
-    lines.push('Hint: if this is MongoDB Atlas, add this machine\'s public IP to the cluster Access List and confirm the cluster is running (not paused).')
+    lines.push('')
+    lines.push('This is the usual response when MongoDB Atlas blocks the connection. Check, in this order:')
+    lines.push('  1. Atlas -> Security -> Network Access: add this machine\'s public IP address.')
+    lines.push('     For a quick test you can add 0.0.0.0/0, then narrow it afterwards.')
+    lines.push('  2. Atlas -> Database -> your cluster: confirm it is running and not Paused.')
+    lines.push('     Resume the cluster if it is paused.')
+    lines.push('  3. Atlas -> Security -> Database Access: confirm the user exists and its password matches MONGO_URI.')
+    lines.push('  4. Wait 1-2 minutes for access-list changes, then run npm run start again.')
+    lines.push('  Public IP: https://api.ipify.org (run: (Invoke-RestMethod https://api.ipify.org?format=json).ip)')
   } else if (code === 'ECONNREFUSED') {
     lines.push('Hint: the database refused the connection. Check that MongoDB is running at the host and port in MONGO_URI.')
   } else if (['ENOTFOUND', 'EAI_AGAIN', 'ESERVFAIL'].includes(code)) {
@@ -116,15 +124,17 @@ export async function connectDatabase() {
 
   try {
     await prepareSrvLookup(env.MONGO_URI)
+    const serverSelectionTimeoutMS = positiveNumber('MONGO_SERVER_SELECTION_TIMEOUT_MS', DEFAULT_SERVER_SELECTION_TIMEOUT_MS)
     await mongoose.connect(env.MONGO_URI, {
-      serverSelectionTimeoutMS: positiveNumber('MONGO_SERVER_SELECTION_TIMEOUT_MS', DEFAULT_SERVER_SELECTION_TIMEOUT_MS),
+      serverSelectionTimeoutMS,
       connectTimeoutMS: positiveNumber('MONGO_CONNECT_TIMEOUT_MS', DEFAULT_CONNECT_TIMEOUT_MS),
     })
     hasConnected = true
     console.log(`MongoDB connected (${env.APP_ENV}) to database "${mongoose.connection.name}".`)
     return mongoose.connection
   } catch (error) {
-    console.error(`MongoDB connection failed (${env.APP_ENV}).`)
+    const timeout = positiveNumber('MONGO_SERVER_SELECTION_TIMEOUT_MS', DEFAULT_SERVER_SELECTION_TIMEOUT_MS)
+    console.error(`MongoDB connection failed (${env.APP_ENV}, server selection timeout ${timeout}ms).`)
     console.error(describeConnectionError(error))
     throw new Error(
       `MongoDB connection failed for the ${env.APP_ENV} environment. See the details above.`,
