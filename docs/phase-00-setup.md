@@ -26,15 +26,15 @@ Set the database at the end of each server file’s `MONGO_URI` according to thi
 | --- | --- | --- | --- |
 | local | eventhive_local | `npm run dev` | `npm run dev` |
 | demo | eventhive_demo | `npm run demo` | `npm run build:demo` |
-| production | eventhive_prod | `npm start` | `npm run build` |
+| production | eventhive_prod | `npm run start` | `npm run build` |
 
-The server scripts set `APP_ENV` using `cross-env`. Running `node index.js` with no selector also loads local. After configuring the private production file, copy its settings into `server/.env.local`, then set `PORT=5001` and `MONGO_URI=mongodb://127.0.0.1:27017/eventhive_local` there. Set `VITE_API_URL=http://localhost:5001/api` in `client/.env.local`. Each mode reads its own file at startup.
+The server scripts set `APP_ENV` using `cross-env`. Running `node index.js` with no selector also loads local. After configuring the private production file, copy its settings into `server/.env.local`, then set `PORT=5000` and `MONGO_URI=mongodb://127.0.0.1:27017/eventhive_local` there. Set `VITE_API_URL=http://localhost:5000/api` in `client/.env.local`. Each mode reads its own file at startup, and all local modes use port 5000 in this workspace.
 
 Demo and production require the full list below. This workspace uses Atlas for the production database and Mailtrap Email Sandbox on port 2525 for production-mode email testing. Sandbox messages go to the Mailtrap inbox. When deploying to separate origins, set the public frontend origin in `CLIENT_URL` and the backend address including `/api` in the client’s `VITE_API_URL`, then rebuild the client.
 
 | Server settings | What to put there |
 | --- | --- |
-| PORT | API port, 5001 for local and 5000 for production in this workspace. |
+| PORT | API port, 5000 for every mode in this workspace. |
 | MONGO_URI | Connection string including the database name for this mode. |
 | JWT_SECRET, JWT_EXPIRES_IN | The JWT signing secret and token lifetime. Local and production use the same configured values in this workspace. |
 | CLIENT_URL | Exact browser origin permitted by CORS, initially `http://localhost:5173`. |
@@ -53,10 +53,10 @@ npm ci
 npm run dev
 ```
 
-Open [the health endpoint](http://localhost:5001/api/health). Expect the following JSON.
+Open [the health endpoint](http://localhost:5000/api/health). Expect the following JSON.
 
 ```json
-{"status":"ok","env":"local"}
+{"status":"ok","env":"local","database":"connected"}
 ```
 
 This check opens a database connection during startup. It creates no documents or collections.

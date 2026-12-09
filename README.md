@@ -103,7 +103,9 @@ foreach ($mode in 'local', 'demo', 'production') {
 }
 ```
 
-Server settings: `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, `CLOUDINARY_*` and `SMTP_*`. Client setting: `VITE_API_URL`. Local defaults use API port 5001, client port 5173 and the database `eventhive_local`.
+Server settings: `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, `CLOUDINARY_*` and `SMTP_*`. Client setting: `VITE_API_URL`. Local defaults use API port 5000, client port 5173 and the database `eventhive_local`.
+
+`VITE_API_URL` is the single place the frontend reads the API address. It must match the server `PORT`: locally `http://localhost:5000/api`, and in a deployment the public API origin plus `/api`.
 
 `APP_ENV` selects the file, and the npm scripts set it for you:
 
@@ -136,7 +138,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). The API health check is [http://localhost:5001/api/health](http://localhost:5001/api/health).
+Open [http://localhost:5173](http://localhost:5173). The API health check is [http://localhost:5000/api/health](http://localhost:5000/api/health).
 
 ### 4. Load demo data
 

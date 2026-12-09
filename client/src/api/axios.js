@@ -25,8 +25,17 @@ api.interceptors.response.use(
   },
 )
 
+export const SERVER_UNREACHABLE_MESSAGE = 'Cannot reach the server. Please make sure the backend is running.'
+
 export function getApiError(error) {
-  return error.response?.data?.error || 'Something went wrong. Please try again.'
+  if (!error?.response) {
+    if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') {
+      return 'The server took too long to respond. Please make sure the backend is running.'
+    }
+    return SERVER_UNREACHABLE_MESSAGE
+  }
+
+  return error.response.data?.error || 'Something went wrong. Please try again.'
 }
 
 export function getFieldErrors(error) {
