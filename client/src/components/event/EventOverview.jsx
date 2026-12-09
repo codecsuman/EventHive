@@ -92,7 +92,7 @@ export default function EventOverview() {
         </div>
       </article>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         <Link
           to={`/events/${event._id}/tickets`}
           className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-amber-300 hover:shadow"
@@ -116,6 +116,19 @@ export default function EventOverview() {
           </h3>
           <p className="mt-2 text-sm text-stone-600">
             {formFieldCount} field{formFieldCount === 1 ? '' : 's'} configured
+          </p>
+        </Link>
+
+        <Link
+          to={`/events/${event._id}/participants`}
+          className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-amber-300 hover:shadow"
+        >
+          <p className="text-sm font-medium uppercase tracking-wide text-amber-700">Participants</p>
+          <h3 className="mt-1 text-lg font-semibold tracking-tight group-hover:text-amber-800">
+            View registrations and export
+          </h3>
+          <p className="mt-2 text-sm text-stone-600">
+            {totalSold} registration{totalSold === 1 ? '' : 's'} · search, filter and CSV
           </p>
         </Link>
       </div>

@@ -2,6 +2,12 @@ import { z } from 'zod'
 import { PAGE_SECTION_TYPES } from '../models/Event.js'
 import { SECTION_TITLES } from '../utils/landingPageDefaults.js'
 import { stripHtml } from '../utils/sanitizeText.js'
+import {
+  THEME_BUTTON_STYLES,
+  THEME_FONTS,
+  THEME_PAGE_MODES,
+  THEME_TEMPLATES,
+} from '../utils/themeDefaults.js'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_PATTERN = /^\d{10,15}$/
@@ -179,6 +185,17 @@ const sectionSchema = z.discriminatedUnion(
   PAGE_SECTION_TYPES.map((type) => sectionSchemaFor(type)),
 )
 
+const themeSchema = z.object({
+  template: z.enum(THEME_TEMPLATES, { error: 'Choose a valid page template.' }),
+  primaryColor: z
+    .string()
+    .trim()
+    .regex(/^#[0-9A-Fa-f]{6}$/, 'Choose a colour in #RRGGBB format.'),
+  fontFamily: z.enum(THEME_FONTS, { error: 'Choose a valid font.' }),
+  pageMode: z.enum(THEME_PAGE_MODES, { error: 'Choose light or dark mode.' }),
+  buttonStyle: z.enum(THEME_BUTTON_STYLES, { error: 'Choose a valid button style.' }),
+}).strict()
+
 export const pageSettingsSchema = z.object({
   pageContent: z.object({
     heroHeading: cleanText(150),
@@ -192,4 +209,5 @@ export const pageSettingsSchema = z.object({
   sections: z
     .array(sectionSchema)
     .max(7, 'A page can have at most 7 sections.'),
+  theme: themeSchema.optional(),
 }).strict()

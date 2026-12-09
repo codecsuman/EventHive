@@ -3,6 +3,7 @@ import GuestRoute from './components/GuestRoute.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import EventOverview from './components/event/EventOverview.jsx'
 import FormBuilderTab from './components/event/FormBuilderTab.jsx'
+import ParticipantsTab from './components/event/ParticipantsTab.jsx'
 import TicketsTab from './components/event/TicketsTab.jsx'
 import PageBuilderTab from './components/page-builder/PageBuilderTab.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
@@ -38,6 +39,7 @@ export default function App() {
             <Route path="tickets" element={<TicketsTab />} />
             <Route path="form" element={<FormBuilderTab />} />
             <Route path="page" element={<PageBuilderTab />} />
+            <Route path="participants" element={<ParticipantsTab />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -1,4 +1,5 @@
 import { DEFAULT_CTA_TEXT, SECTION_TITLES, ensureLandingPageDefaults } from '../utils/landingPageDefaults.js'
+import { normalizeTheme } from '../utils/themeDefaults.js'
 
 function validationError(res, errors) {
   return res.status(422).json({
@@ -18,6 +19,7 @@ export async function getEventPage(req, res, next) {
     return res.json({
       pageContent: event.pageContent,
       sections: event.sections,
+      theme: normalizeTheme(event.theme),
     })
   } catch (error) {
     next(error)
@@ -27,7 +29,7 @@ export async function getEventPage(req, res, next) {
 export async function updateEventPage(req, res, next) {
   try {
     const event = req.event
-    const { pageContent, sections } = req.body
+    const { pageContent, sections, theme } = req.body
 
     const usedTypes = new Set()
     for (const section of sections) {
@@ -67,11 +69,16 @@ export async function updateEventPage(req, res, next) {
       }
     })
 
+    if (theme) {
+      event.theme = normalizeTheme(theme)
+    }
+
     await event.save()
 
     return res.json({
       pageContent: event.pageContent,
       sections: event.sections,
+      theme: normalizeTheme(event.theme),
     })
   } catch (error) {
     next(error)

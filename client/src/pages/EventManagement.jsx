@@ -122,6 +122,9 @@ export default function EventManagement() {
               <NavLink to={`/events/${event._id}/page`} className={tabClass}>
                 Landing Page
               </NavLink>
+              <NavLink to={`/events/${event._id}/participants`} className={tabClass}>
+                Participants
+              </NavLink>
             </nav>
 
             <div className="mt-6">

@@ -11,9 +11,11 @@ import {
   sectionTypeLabel,
   serializePageData,
 } from '../../utils/pageBuilder.js'
+import { isValidHexColor, normalizeTheme } from '../../utils/theme.js'
 import LandingPage from '../landing/LandingPage.jsx'
 import PageHeroEditor from './PageHeroEditor.jsx'
 import SectionCard from './SectionCard.jsx'
+import ThemeEditor from './ThemeEditor.jsx'
 
 export default function PageBuilderTab() {
   const { event, setEvent } = useOutletContext()
@@ -21,6 +23,7 @@ export default function PageBuilderTab() {
 
   const [pageContent, setPageContent] = useState(() => defaultPageContent(event))
   const [sections, setSections] = useState([])
+  const [theme, setTheme] = useState(() => normalizeTheme(event.theme))
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -45,6 +48,7 @@ export default function PageBuilderTab() {
         const normalized = normalizePageData(data, event)
         setPageContent(normalized.pageContent)
         setSections(normalized.sections)
+        setTheme(normalized.theme)
         setExpandedId(normalized.sections[0]?.tempId ?? null)
         setIsDirty(false)
       })
@@ -109,7 +113,13 @@ export default function PageBuilderTab() {
 
   const usedTypes = useMemo(() => new Set(sections.map((section) => section.type)), [sections])
   const availableTypes = PAGE_SECTION_TYPES.filter((item) => !usedTypes.has(item.value))
-  const summaryError = fieldErrors.sections || fieldErrors.pageContent || fieldErrors.form || formError
+  const themeError = Object.entries(fieldErrors)
+    .find(([key]) => key.startsWith('theme.'))?.[1]
+  const summaryError = fieldErrors.sections
+    || fieldErrors.pageContent
+    || themeError
+    || fieldErrors.form
+    || formError
 
   function markDirty() {
     setIsDirty(true)
@@ -118,6 +128,18 @@ export default function PageBuilderTab() {
 
   function updatePageContent(patch) {
     setPageContent((current) => ({ ...current, ...patch }))
+    markDirty()
+  }
+
+  function updateTheme(patch) {
+    setTheme(patch)
+    setFieldErrors((current) => {
+      const next = { ...current }
+      Object.keys(next).forEach((key) => {
+        if (key.startsWith('theme.')) delete next[key]
+      })
+      return next
+    })
     markDirty()
   }
 
@@ -172,20 +194,27 @@ export default function PageBuilderTab() {
   }
 
   async function handleSave() {
-    setSaving(true)
     setFormError('')
     setFieldErrors({})
     setSuccess('')
 
+    if (!isValidHexColor(theme.primaryColor)) {
+      setFieldErrors({ 'theme.primaryColor': 'Choose a colour in #RRGGBB format.' })
+      setFormError('Please fix the highlighted fields.')
+      return
+    }
+
+    setSaving(true)
     const expandedIndex = sections.findIndex((section) => section.tempId === expandedId)
 
     try {
-      const payload = serializePageData(pageContent, sections)
+      const payload = serializePageData(pageContent, sections, theme)
       const { data } = await api.put(`/events/${event._id}/page`, payload)
       const normalized = normalizePageData(data, event)
 
       setPageContent(normalized.pageContent)
       setSections(normalized.sections)
+      setTheme(normalized.theme)
       setExpandedId(
         normalized.sections[expandedIndex]?.tempId
         ?? normalized.sections[0]?.tempId
@@ -195,7 +224,14 @@ export default function PageBuilderTab() {
       setSuccess('Landing page saved.')
       if (setEvent) {
         setEvent((current) => (
-          current ? { ...current, pageContent: data.pageContent, sections: data.sections } : current
+          current
+            ? {
+                ...current,
+                pageContent: data.pageContent,
+                sections: data.sections,
+                theme: data.theme,
+              }
+            : current
         ))
       }
     } catch (requestError) {
@@ -290,6 +326,8 @@ export default function PageBuilderTab() {
             event={event}
           />
 
+          <ThemeEditor theme={theme} onChange={updateTheme} errors={fieldErrors} />
+
           <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -380,6 +418,7 @@ export default function PageBuilderTab() {
                 event={event}
                 pageContent={pageContent}
                 sections={sections}
+                theme={theme}
                 preview
               />
             </div>

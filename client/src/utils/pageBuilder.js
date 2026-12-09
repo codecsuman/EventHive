@@ -1,4 +1,5 @@
 import { makeLocalId } from './localId.js'
+import { normalizeTheme } from './theme.js'
 
 export const MAX_PAGE_SECTIONS = 7
 export const MAX_HIGHLIGHTS = 6
@@ -177,10 +178,11 @@ export function normalizePageData(data = {}, event = {}) {
       ctaText: content.ctaText || 'Register Now',
     },
     sections,
+    theme: normalizeTheme(data.theme ?? event.theme),
   }
 }
 
-export function serializePageData(pageContent, sections) {
+export function serializePageData(pageContent, sections, theme) {
   return {
     pageContent: {
       heroHeading: pageContent.heroHeading ?? '',
@@ -198,5 +200,6 @@ export function serializePageData(pageContent, sections) {
       content: section.content,
       visible: Boolean(section.visible),
     })),
+    theme: normalizeTheme(theme),
   }
 }

@@ -14,6 +14,11 @@ import {
 } from '../controllers/eventSettingsController.js'
 import { getEventPage, updateEventPage } from '../controllers/landingPageController.js'
 import {
+  exportEventParticipants,
+  getEventStats,
+  listEventParticipants,
+} from '../controllers/participantController.js'
+import {
   closeEvent,
   publishEvent,
   reopenEvent,
@@ -55,6 +60,10 @@ eventRouter.put('/:id/tickets', loadOwnedEvent, validate(ticketSettingsSchema), 
 
 eventRouter.get('/:id/form', loadOwnedEvent, getEventForm)
 eventRouter.put('/:id/form', loadOwnedEvent, validate(formSettingsSchema), updateEventForm)
+
+eventRouter.get('/:id/stats', loadOwnedEvent, getEventStats)
+eventRouter.get('/:id/participants/export', loadOwnedEvent, exportEventParticipants)
+eventRouter.get('/:id/participants', loadOwnedEvent, listEventParticipants)
 
 eventRouter.get('/:id', getEvent)
 

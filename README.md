@@ -1,12 +1,90 @@
 # EventHive
 
-EventHive is an event management and registration platform for organizations. Phases 1–3 add organization authentication, event management, ticket categories, capacity limits and a dynamic registration form builder. Phase 4A adds a landing page builder with ordered sections and a live preview, backed by a local MongoDB instance.
+EventHive is a full-stack event management and registration platform for organizations. An organization can create an event, build its public landing page without code, choose what the registration form collects, define ticket categories and capacity, publish a readable public link, and manage every participant from one dashboard.
+
+All registrations are free, so there is no payment gateway.
+
+## What is complete
+
+| Assignment module | Status |
+| --- | --- |
+| 1. Organization registration and authentication | Complete: sign-up with logo, login, logout, JWT protection, bcrypt hashing, organization-scoped data. |
+| 2. Organization dashboard | Complete: total events, active events, total registrations, upcoming and past events, recent registrations, create-event shortcut. |
+| 3. Event creation | Complete: details, date and time, online/offline mode, venue or meeting link, organizer and contact details, banner and logo uploads. |
+| 4. Landing page builder | Complete: hero heading, subheading, highlights and button text; About, Schedule, Speakers, Sponsors, Venue, FAQs and Contact sections; add, remove and reorder; live preview; colour, font, light/dark mode and button-style theme controls. |
+| 5. Dynamic registration form builder | Complete: nine field types, required/optional flags, custom options, reordering, server validation and automatic rendering on the public page. |
+| 6. Ticket categories and capacity | Complete: multiple categories, per-category seats, event-wide limit, registration window, remaining seats and automatic sell-out/closure. |
+| 7. Publishing and public link | Complete: unique readable slug, public page without login, publish, unpublish, close and reopen registrations. |
+| 8. Participant registration | Complete: saved answers, unique registration ID, ticket category, confirmation page, confirmation email, duplicate prevention, transaction-safe seat allocation and rate limiting. |
+| 9. Event management dashboard | Complete: registration totals, per-category counts, seats remaining, participant details, search by name/email/phone, ticket and date filters, CSV export, edit/publish/close/delete actions. |
+| 11. UI and UX | Complete: responsive layouts, loading skeletons, empty states, field-level errors, accessible labels and mobile-friendly navigation. |
+
+Bonus items that are intentionally **not** included: platform admin panel, QR ticket download, drag-and-drop section ordering (up/down buttons are used), extra landing-page templates, registration charts and file-upload form fields.
+
+## Tech stack
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Client | React 18 + Vite | Component-based UI, fast development server and a small production build. |
+| Styling | Tailwind CSS | Responsive utility classes without maintaining a separate CSS system. |
+| Routing | React Router | Protected organization routes and public event routes. |
+| HTTP | Axios | One API client with auth and forced-logout interceptors. |
+| Server | Node.js + Express | Small, readable REST API with familiar middleware. |
+| Database | MongoDB + Mongoose | Events embed ordered sections, form fields and ticket categories, which keeps each page in one document and makes reordering simple. |
+| Authentication | JWT + bcrypt | Stateless API sessions and hashed passwords. |
+| Uploads | Cloudinary + multer | Hosted banner and logo images. |
+| Email | Nodemailer + SMTP sandbox | Registration confirmation emails without a production mail provider. |
+| Validation | Zod | One schema per request validates and normalizes server input. |
+| Tests | Node test runner + mongodb-memory-server | API integration tests without touching a real database. |
 
 ## Run locally
 
-Use Node.js 22 or 24, npm, Git and a running MongoDB instance. This workspace already has its local environment files. For a fresh clone, follow the environment setup in the [Phase 0 guide](docs/phase-00-setup.md).
+Use Node.js 22 or 24, npm, Git and MongoDB.
 
-Open two terminals at the repository root. In the first, start the API.
+### 1. Start MongoDB
+
+Registration uses a MongoDB transaction. Use Atlas, or run a local single-node replica set. For a fresh local database:
+
+```powershell
+New-Item -Type Directory -Force "$env:LOCALAPPDATA/EventHive/db"
+mongod --replSet rs0 --bind_ip 127.0.0.1 --port 27018 --dbpath "$env:LOCALAPPDATA/EventHive/db"
+```
+
+Leave that terminal running, then initialize the set once from another terminal:
+
+```powershell
+mongosh "mongodb://127.0.0.1:27018" --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27018'}]})"
+```
+
+Set `MONGO_URI` in `server/.env.local` to:
+
+```text
+mongodb://127.0.0.1:27018/eventhive_local?replicaSet=rs0
+```
+
+A standalone MongoDB on port 27017 works for browsing and editing, but new registrations need a replica set because seat allocation uses a transaction.
+
+### 2. Environment files
+
+The repository ignores the private files. On a fresh clone, create them from the examples:
+
+```powershell
+foreach ($mode in 'local', 'demo', 'production') {
+  foreach ($app in 'server', 'client') {
+    if (!(Test-Path "$app/.env.$mode")) {
+      Copy-Item "$app/.env.example" "$app/.env.$mode"
+    }
+  }
+}
+```
+
+Server settings: `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, `CLOUDINARY_*` and `SMTP_*`. Client setting: `VITE_API_URL`. Local defaults use API port 5001, client port 5173 and the database `eventhive_local`.
+
+Never commit a real `.env` file. Only the two `.env.example` files belong in Git.
+
+### 3. Install and run
+
+In the first terminal:
 
 ```powershell
 cd server
@@ -14,7 +92,7 @@ npm ci
 npm run dev
 ```
 
-In the second, start the client.
+In the second terminal:
 
 ```powershell
 cd client
@@ -22,51 +100,166 @@ npm ci
 npm run dev
 ```
 
-Open [the home page](http://localhost:5173). To check that the local API is running, open [the health endpoint](http://localhost:5001/api/health).
+Open [http://localhost:5173](http://localhost:5173). The API health check is [http://localhost:5001/api/health](http://localhost:5001/api/health).
 
-## Stack and data design
+### 4. Load demo data
 
-React renders the user interface. Vite runs the development server and builds the client. Tailwind supplies the layout and styles. Express handles HTTP requests in Node.js. Mongoose connects the API to MongoDB.
+With MongoDB running and the server environment configured:
 
-MongoDB fits the landing page and form builders because each event can have its own ordered sections, field definitions and ticket categories. The project uses three collections.
+```powershell
+cd server
+npm run seed
+```
 
-| Collection | Relationship |
-| --- | --- |
-| Organization | Owns many events and authenticates with a hashed password. |
-| Event | References its organization and embeds its registration settings, ticket categories, ordered form fields, hero content and ordered landing-page sections. |
-| Registration | References one event and stores the selected ticket category and the participant’s answers. |
+This creates or refreshes one demo organization, a published event with all seven landing-page sections, three ticket categories, extra form fields and three sample participants.
 
-## Scope and assumptions
+| Account | Email | Password |
+| --- | --- | --- |
+| Demo organization | `demo@eventhive.test` | `Demo1234` |
 
-Phase 1 covers organization registration, login, logout, JWT protection, bcrypt password hashing and an optional Cloudinary logo. Phase 2 covers event create, list, edit and delete with organization-scoped ownership checks, optional banner and logo uploads, and dashboard counts. Phase 3 adds ticket categories, per-category seat counts, registration windows, an event-wide registration limit and a dynamic registration form builder. Phase 4A adds hero content, ordered landing-page sections, section editors and a live preview. Later phases will add theme customisation, section image uploads, publishing and attendee registration.
+There is no platform admin account because the admin panel is a bonus item that was not built.
 
-An **active event** means its status is `published` and its date is today or later. Every event query is filtered by `org: req.org._id`, so one organization can never read or change another organization’s events, tickets or form.
+The public demo event is available at `/event/demo-techfest-2027` after seeding.
 
-Ticket and form data are embedded inside the Event document. This keeps the event, its capacity and its form in one query and makes reordering fields simple.
+### 5. Run the tests
 
-- A category’s `sold` count is server-only. Clients can never set or increase it.
-- A category that already has sold tickets cannot be deleted. Set it inactive instead.
-- The default **Full Name** and **Email** fields cannot be deleted and must stay required. Email is needed for confirmation emails.
-- The `key` and `type` of an existing field cannot change after the event has registrations, so old answers stay valid.
-- Dropdown, radio and checkbox fields need 2 to 20 unique options. Other field types cannot have options.
-- An event always has at least one ticket category. New events start with General (100 seats) and three default form fields.
+```powershell
+cd server
+npm test
+```
 
-The landing page is also stored with the event. `pageContent` holds the hero heading, subheading, highlights and button text. `sections[]` holds the ordered page blocks. New events automatically start with **About**, **Venue** and **Contact** sections. A future public page will use the same `LandingPage` renderer that powers the builder preview, so what the organization previews is exactly what visitors will see.
+The tests start isolated MongoDB instances through `mongodb-memory-server-core`; the registration test uses a replica set so its transaction path is covered. On Windows, the first run downloads a MongoDB binary. To reuse an installed binary, set `MONGOMS_SYSTEM_BINARY` to the absolute path of `mongod`.
 
-- Each section type can be used only once per event. This keeps the builder simple and avoids duplicate anchors and competing content.
-- A page has at most 7 sections: About, Schedule, Speakers, Sponsors, Venue, FAQs and Contact.
-- Schedule and speaker/sponsor lists hold at most 30 items; FAQs hold at most 20 questions.
-- Section text is plain text. The server strips HTML tags before saving and the renderer never uses `dangerouslySetInnerHTML`, which prevents XSS.
-- Map and sponsor links must start with `http://` or `https://`; schemes such as `javascript:` are rejected.
-- Section order is reassigned from the array position on the server. Each type has its own content shape and its own small editor.
-- Speaker photos and sponsor logos are represented in the data model but their upload controls arrive in Phase 4B.
+## Database design
 
-The protected landing-page endpoints are `GET /api/events/:id/page` and `PUT /api/events/:id/page`. Both are organization-scoped, and a wrong or foreign event id returns `404`.
+The project uses three collections and embeds event-owned configuration in the Event document.
 
-The local API uses port 5001 and the local MongoDB database. Its private environment file copies the other settings from production, including JWT, Cloudinary and Mailtrap. Production uses port 5000 and Atlas. Set the live frontend origin in `server/.env.production` and the live API URL in `client/.env.production` before building the deployed client.
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ EVENT : owns
+  EVENT ||--o{ REGISTRATION : receives
+
+  ORGANIZATION {
+    ObjectId _id
+    string name
+    string email
+    string phone
+    string password
+    string logo
+    string description
+    string role
+    boolean isActive
+  }
+
+  EVENT {
+    ObjectId _id
+    ObjectId org
+    string name
+    string description
+    string category
+    Date date
+    string startTime
+    string endTime
+    string mode
+    string venue
+    string meetingLink
+    string status
+    string slug
+    Date registrationStart
+    Date registrationEnd
+    number maxRegistrations
+    string banner
+    string logo
+    object organizer
+    object contact
+    array ticketCategories
+    array formFields
+    array sections
+    object pageContent
+    object theme
+  }
+
+  REGISTRATION {
+    ObjectId _id
+    ObjectId event
+    ObjectId org
+    string registrationId
+    ObjectId ticketCategoryId
+    string ticketCategoryName
+    string fullName
+    string email
+    string phone
+    object answers
+    array fieldSnapshot
+    string emailStatus
+    Date createdAt
+  }
+```
+
+Why embed ticket categories, form fields and landing sections:
+
+- One event document fetches everything the builder and public page need.
+- Ordered arrays make section and field reordering simple.
+- Registrations stay small and reference the event; a field snapshot preserves the labels and types the participant actually saw.
+- Event queries are always filtered by `org: req.org._id`, so another organization cannot read or edit them even with a guessed id.
+
+Key indexes:
+
+- `Organization.email` is unique.
+- `Event.slug` is unique and sparse.
+- `Registration.registrationId` is unique.
+- `Registration` has a unique per-event email index, plus organization/event/date indexes for dashboard queries.
+
+## API overview
+
+All organization endpoints require `Authorization: Bearer <token>`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/auth/register` | Create an organization. |
+| POST | `/api/auth/login` | Log in. |
+| GET | `/api/auth/me` | Current organization. |
+| GET/POST | `/api/events` | List or create events. |
+| GET/PUT/DELETE | `/api/events/:id` | Read, update or delete an event. |
+| GET/PUT | `/api/events/:id/tickets` | Ticket categories, capacity and registration window. |
+| GET/PUT | `/api/events/:id/form` | Dynamic form fields. |
+| GET/PUT | `/api/events/:id/page` | Hero, sections and theme. |
+| POST | `/api/events/:id/publish` | Publish and create the slug. |
+| POST | `/api/events/:id/unpublish` | Return to draft. |
+| POST | `/api/events/:id/close` | Close registrations but keep the page. |
+| POST | `/api/events/:id/reopen` | Reopen registrations. |
+| GET | `/api/events/:id/stats` | Registration totals, category counts and seats remaining. |
+| GET | `/api/events/:id/participants` | Search, filter and paginate participants. |
+| GET | `/api/events/:id/participants/export` | Download the filtered participant list as CSV. |
+| GET | `/api/public/events/:slug` | Public event page data. |
+| POST | `/api/public/events/:slug/register` | Register a participant. |
+
+## Assumptions and rules
+
+- One organization account owns its events; there is no team or member model.
+- Every event must keep the default **Full Name** and **Email** fields required. Email is the duplicate-detection and confirmation key.
+- One email can register once per event. Email comparison is case-insensitive.
+- Event dates and registration windows are date-only values interpreted in UTC. Times are stored as `HH:mm` strings.
+- A draft or unpublished event returns not found publicly. A closed event still shows its page but disables registration.
+- Each section type can appear at most once, with at most seven sections and 30 schedule/speaker/sponsor items or 20 FAQs.
+- A ticket category that already has sold tickets cannot be deleted; set it inactive instead.
+- Event-wide capacity and per-category capacity are both enforced. The lower remaining number wins.
+- Registrations are committed before email delivery. A delivery failure keeps the registration and marks `emailStatus` as failed.
+- Section text is stripped of HTML on the server and rendered as text, never with `dangerouslySetInnerHTML`.
+- Speaker photos and sponsor logos are URL fields. Only event banners and logos use the upload pipeline.
+
+## Known limitations
+
+- Local registration requires a replica set or Atlas, as described above.
+- No admin panel, QR ticket, drag-and-drop ordering, extra templates, analytics chart or file-upload field.
+- Confirmation email depends on the configured SMTP sandbox. The app continues if email fails.
+- No password reset, email verification or organization profile editing yet.
+- Cloudinary upload failures block image saves; the UI tells the organizer to retry or save without images.
 
 ## Project documents
 
-- [Phase 0 setup, checks and file inventory](docs/phase-00-setup.md)
+- [Phase 0 setup and file inventory](docs/phase-00-setup.md)
+- [Participant registration and transaction notes](docs/phase-05b-registration.md)
+- [Event management, participants and theme controls](docs/phase-06-event-management.md)
 - [Original assignment](docs/source/hiring-assignment.txt)
 - [Original setup brief](docs/source/mern-setup-brief.txt)
