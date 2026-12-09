@@ -105,6 +105,17 @@ foreach ($mode in 'local', 'demo', 'production') {
 
 Server settings: `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, `CLOUDINARY_*` and `SMTP_*`. Client setting: `VITE_API_URL`. Local defaults use API port 5001, client port 5173 and the database `eventhive_local`.
 
+`APP_ENV` selects the file, and the npm scripts set it for you:
+
+| Command | `APP_ENV` | File loaded |
+| --- | --- | --- |
+| `npm run dev` | `local` | `server/.env.local` |
+| `npm run demo` | `demo` | `server/.env.demo` |
+| `npm run start` | `production` | `server/.env.production` |
+| `npm run seed` | `local` | `server/.env.local` |
+
+Variables already defined in the shell or deployment platform take precedence over the file. The server reads and validates the file before it connects to MongoDB, and it will not start listening if the database connection fails.
+
 Never commit a real `.env` file. Only the two `.env.example` files belong in Git.
 
 ### 3. Install and run
@@ -181,6 +192,44 @@ The build completes with no errors and writes the static bundle to `client/dist`
 | Test credentials | Demo organization: `demo@eventhive.test` / `Demo1234` (created by `npm run seed`). No admin account because the admin panel is a bonus item that was not built. |
 | Live deployment | Not included; the app is verified locally with the steps above. |
 | Demo video | Not included; the walkthrough flow is covered by the setup steps and demo seed data. |
+
+## Troubleshooting startup and MongoDB
+
+The server connects to MongoDB before it starts listening. On failure it prints the sanitized reason (credentials in the URI are masked), exits with a non-zero code, and never opens the port.
+
+**`querySrv ECONNREFUSED` or `ESERVFAIL` for an Atlas `mongodb+srv://` URI**
+
+Node may inherit a loopback DNS server (for example `127.0.0.1` from a VPN or proxy adapter) that refuses SRV queries. The server detects this and retries the SRV lookup with `DNS_SERVERS` (default `1.1.1.1,8.8.8.8`) for that process only. Override it in the environment file when your network requires different resolvers:
+
+```text
+DNS_SERVERS=1.1.1.1,8.8.8.8
+```
+
+**`MongooseServerSelectionError`, `tlsv1 alert internal error`, or an IP/whitelist message**
+
+This is almost always external Atlas configuration, not application code:
+
+1. Open [MongoDB Atlas](https://cloud.mongodb.com) and select the project that owns the cluster.
+2. Under **Security → Network Access**, add the public IP of the machine running the server. For a quick test, `0.0.0.0/0` works but should be narrowed afterwards.
+3. Confirm the cluster is running and not paused, and that the database user in **Security → Database Access** matches the username and password in `MONGO_URI`.
+4. Wait a minute for the access-list change to apply, then run `npm run start` again.
+
+The current public IP can be checked with `(Invoke-RestMethod https://api.ipify.org?format=json).ip`.
+
+**`ECONNREFUSED` for a local `mongodb://` URI**
+
+Start the local MongoDB service (`Get-Service MongoDB`) or correct the host and port in `MONGO_URI`. Registration needs a replica set or Atlas; see step 1.
+
+**Timeouts on slow networks**
+
+Both timeouts default to 10 seconds. Raise them in the environment file if needed:
+
+```text
+MONGO_SERVER_SELECTION_TIMEOUT_MS=20000
+MONGO_CONNECT_TIMEOUT_MS=20000
+```
+
+Check the live database state at any time with `GET /api/health`, which returns `200` with `"database":"connected"` or `503` with `"database":"disconnected"`.
 
 ## Database design
 

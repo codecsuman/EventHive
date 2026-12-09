@@ -22,7 +22,23 @@ app.use('/api/public', publicRouter)
 app.use((_req, res) => res.status(404).json({ error: 'Route not found.' }))
 app.use(errorHandler)
 
-await connectDatabase()
-app.listen(env.PORT, () => {
-  console.log(`EventHive API listening on port ${env.PORT} (${env.APP_ENV})`)
-})
+async function start() {
+  try {
+    await connectDatabase()
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+    return
+  }
+
+  const server = app.listen(env.PORT, () => {
+    console.log(`EventHive API listening on port ${env.PORT} (${env.APP_ENV})`)
+  })
+
+  server.on('error', error => {
+    console.error(`HTTP server failed to start: ${error.message}`)
+    process.exitCode = 1
+  })
+}
+
+start()

@@ -1,10 +1,134 @@
+import dns from 'node:dns'
 import mongoose from 'mongoose'
 import { env } from './env.js'
 
-export async function connectDatabase() {
+const DEFAULT_SERVER_SELECTION_TIMEOUT_MS = 10_000
+const DEFAULT_CONNECT_TIMEOUT_MS = 10_000
+const DEFAULT_DNS_SERVERS = ['1.1.1.1', '8.8.8.8']
+
+let hasConnected = false
+
+mongoose.connection.on('disconnected', () => {
+  if (hasConnected) console.warn('MongoDB connection lost. Mongoose will keep retrying automatically.')
+})
+mongoose.connection.on('reconnected', () => {
+  hasConnected = true
+  console.log('MongoDB reconnected.')
+})
+
+function maskCredentials(text) {
+  return String(text ?? '').replace(/(mongodb(?:\+srv)?:\/\/)[^@\s]+@/gi, '$1***:***@')
+}
+
+function srvHost(uri) {
+  const match = /^mongodb\+srv:\/\/(?:[^@/]+@)?([^/?]+)/i.exec(uri)
+  return match?.[1]
+}
+
+function positiveNumber(key, fallback) {
+  const value = Number(process.env[key])
+  return Number.isFinite(value) && value > 0 ? value : fallback
+}
+
+function configuredDnsServers() {
+  const configured = process.env.DNS_SERVERS?.trim()
+  const servers = configured ? configured.split(',') : DEFAULT_DNS_SERVERS
+  return servers.map(server => server.trim()).filter(Boolean)
+}
+
+// libuv/c-ares can inherit a loopback DNS server that refuses SRV queries
+// (common with VPN or proxy adapters on Windows). When that happens, retry
+// the Atlas SRV lookup with a public resolver for this process only.
+async function prepareSrvLookup(uri) {
+  const host = srvHost(uri)
+  if (!host) return
+
   try {
-    await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 5000 })
-  } catch {
-    throw new Error(`MongoDB connection failed. Check MONGO_URI in .env.${env.APP_ENV} and that MongoDB is running.`)
+    await dns.promises.resolveSrv(`_mongodb._tcp.${host}`)
+    return
+  } catch (error) {
+    const code = error?.code ?? error?.message ?? 'unknown error'
+    console.warn(`MongoDB SRV lookup failed with the system DNS resolver (${code}). Retrying with a public resolver for this process.`)
+  }
+
+  const servers = configuredDnsServers()
+  if (!servers.length) {
+    throw new Error(`Cannot resolve the MongoDB SRV record for ${host}: no DNS servers configured. Set DNS_SERVERS in server/.env.${env.APP_ENV}.`)
+  }
+
+  try {
+    dns.setServers(servers)
+    await dns.promises.resolveSrv(`_mongodb._tcp.${host}`)
+  } catch (error) {
+    throw new Error(
+      `Cannot resolve the MongoDB SRV record for ${host}. Check the network connection or set DNS_SERVERS in server/.env.${env.APP_ENV}.`,
+      { cause: error },
+    )
+  }
+
+  console.warn(`Using DNS server(s) ${servers.join(', ')} for MongoDB SRV lookups. Set DNS_SERVERS to change this.`)
+}
+
+function describeConnectionError(error) {
+  const code = error?.code ?? error?.cause?.code
+  const message = maskCredentials(error?.message ?? 'Unknown error')
+  const lines = [`Reason: ${message}`]
+  if (code) lines.push(`Code: ${code}`)
+
+  const servers = error?.reason?.servers
+  if (servers) {
+    const entries = servers instanceof Map ? [...servers.entries()] : Object.entries(servers)
+    for (const [host, description] of entries) {
+      const reason = maskCredentials(description?.error?.message ?? description?.type ?? 'unknown error')
+      lines.push(`  ${host}: ${reason}`)
+    }
+  }
+
+  const lower = message.toLowerCase()
+  if (lower.includes('cannot resolve the mongodb srv record') || lower.includes('querysrv')) {
+    lines.push('Hint: DNS could not resolve the Atlas SRV record. Check your network/DNS, or set DNS_SERVERS to reachable resolvers.')
+  } else if (lower.includes('authentication failed') || lower.includes('bad auth')) {
+    lines.push('Hint: the database rejected the credentials. Check the username and password in MONGO_URI.')
+  } else if (
+    lower.includes('whitelist') || lower.includes('not allowed') ||
+    lower.includes('tlsv1 alert') || lower.includes('server selection')
+  ) {
+    lines.push('Hint: if this is MongoDB Atlas, add this machine\'s public IP to the cluster Access List and confirm the cluster is running (not paused).')
+  } else if (code === 'ECONNREFUSED') {
+    lines.push('Hint: the database refused the connection. Check that MongoDB is running at the host and port in MONGO_URI.')
+  } else if (['ENOTFOUND', 'EAI_AGAIN', 'ESERVFAIL'].includes(code)) {
+    lines.push('Hint: the database hostname could not be resolved. Check your network connection and DNS settings.')
+  }
+
+  return lines.join('\n')
+}
+
+export async function connectDatabase() {
+  if (mongoose.connection.readyState === 1) {
+    console.log('MongoDB is already connected.')
+    return mongoose.connection
+  }
+
+  if (mongoose.connection.readyState === 2) {
+    await mongoose.connection.asPromise()
+    return mongoose.connection
+  }
+
+  try {
+    await prepareSrvLookup(env.MONGO_URI)
+    await mongoose.connect(env.MONGO_URI, {
+      serverSelectionTimeoutMS: positiveNumber('MONGO_SERVER_SELECTION_TIMEOUT_MS', DEFAULT_SERVER_SELECTION_TIMEOUT_MS),
+      connectTimeoutMS: positiveNumber('MONGO_CONNECT_TIMEOUT_MS', DEFAULT_CONNECT_TIMEOUT_MS),
+    })
+    hasConnected = true
+    console.log(`MongoDB connected (${env.APP_ENV}) to database "${mongoose.connection.name}".`)
+    return mongoose.connection
+  } catch (error) {
+    console.error(`MongoDB connection failed (${env.APP_ENV}).`)
+    console.error(describeConnectionError(error))
+    throw new Error(
+      `MongoDB connection failed for the ${env.APP_ENV} environment. See the details above.`,
+      { cause: error },
+    )
   }
 }

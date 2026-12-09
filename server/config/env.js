@@ -8,11 +8,24 @@ if (!['local', 'demo', 'production'].includes(appEnv)) {
 }
 
 const filename = `.env.${appEnv}`
-let values
+let fileValues
 try {
-  values = dotenv.parse(readFileSync(new URL(`../${filename}`, import.meta.url)))
+  fileValues = dotenv.parse(readFileSync(new URL(`../${filename}`, import.meta.url)))
 } catch {
   throw new Error(`Cannot read server/${filename}. Copy server/.env.example and configure it.`)
+}
+
+// Values already present in the shell environment win over the file, so a
+// deployment platform can inject configuration without being overwritten.
+const overrideKeys = [
+  'PORT', 'MONGO_URI', 'JWT_SECRET', 'JWT_EXPIRES_IN', 'CLIENT_URL',
+  'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET',
+  'SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS', 'EMAIL_FROM',
+  'MONGO_SERVER_SELECTION_TIMEOUT_MS', 'MONGO_CONNECT_TIMEOUT_MS', 'DNS_SERVERS',
+]
+const values = { ...fileValues }
+for (const key of new Set([...Object.keys(fileValues), ...overrideKeys])) {
+  if (process.env[key] !== undefined) values[key] = process.env[key]
 }
 
 // Persist the development key so restarting nodemon keeps local sessions valid.
@@ -58,3 +71,12 @@ export const env = {
   PORT: parsePort('PORT'),
   SMTP_PORT: values.SMTP_PORT ? parsePort('SMTP_PORT') : undefined,
 }
+
+// Make the resolved settings available through process.env as well. Existing
+// shell variables are never replaced by values from the environment file.
+for (const [key, value] of Object.entries(env)) {
+  if (key !== 'APP_ENV' && process.env[key] === undefined && value !== undefined) {
+    process.env[key] = String(value)
+  }
+}
+process.env.APP_ENV = appEnv
