@@ -200,7 +200,7 @@ test('CSV export includes fixed columns, extra answers and escaped values', asyn
   assert.equal(response.status, 200)
   assert.match(response.headers.get('content-type'), /text\/csv/)
   assert.match(response.headers.get('content-disposition'), /participant-test-participants\.csv/)
-  assert.deepEqual([...response.data.slice(0, 3)], [0xEF, 0xBB, 0xBF])
+  assert.deepEqual(Array.from(response.data.subarray(0, 3)), [0xEF, 0xBB, 0xBF])
 
   const text = new TextDecoder().decode(response.data)
   assert.match(text, /Registration ID,Full name,Email,Phone,Ticket category,Registered at \(UTC\),Email status,College/)

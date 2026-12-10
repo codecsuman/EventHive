@@ -35,7 +35,7 @@ export default function FaqsEditor({ content, onChange, errors, path, idPrefix }
       {items.map((item, index) => (
         <div key={index} className="rounded-xl border border-stone-200 bg-stone-50 p-3">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
               Question {index + 1}
             </span>
             <button
@@ -85,7 +85,7 @@ export default function FaqsEditor({ content, onChange, errors, path, idPrefix }
         type="button"
         disabled={items.length >= MAX_FAQS}
         onClick={() => onChange({ ...content, items: [...items, emptyItem()] })}
-        className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 shadow-sm transition hover:border-amber-400 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn-secondary"
       >
         + Add question
       </button>

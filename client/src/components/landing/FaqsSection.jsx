@@ -12,7 +12,7 @@ export default function FaqsSection({ section, muted }) {
           {items.map((item, index) => (
             <details
               key={index}
-              className="group rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm"
+              className="group rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition duration-200 hover:border-[color:var(--primary)] hover:shadow-md"
             >
               <summary className="flex cursor-pointer list-none items-start justify-between gap-3 text-sm font-semibold text-[var(--page-text)]">
                 <span>{item.question || 'Question'}</span>

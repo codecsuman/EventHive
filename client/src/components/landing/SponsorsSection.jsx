@@ -20,7 +20,7 @@ export default function SponsorsSection({ section, muted }) {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, index) => {
             const card = (
-              <div className="flex items-center gap-3 rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition hover:border-[color:var(--primary)]">
+              <div className="flex items-center gap-3 rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[color:var(--primary)] hover:shadow-md">
                 {item.logo ? (
                   <img
                     src={item.logo}

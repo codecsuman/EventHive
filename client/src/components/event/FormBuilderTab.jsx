@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { api, getApiError, getFieldErrors } from '../../api/axios.js'
 import DynamicForm from '../DynamicForm.jsx'
+import { useToast } from '../../hooks/useToast.js'
 import {
   FIELD_TYPES,
   MAX_FORM_FIELDS,
@@ -16,7 +17,7 @@ import {
 import { makeLocalId } from '../../utils/localId.js'
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-200'
+  'input mt-1.5'
 
 function emptyDraft() {
   return {
@@ -30,17 +31,17 @@ function emptyDraft() {
 
 function FieldError({ message }) {
   if (!message) return null
-  return <p className="mt-1 text-sm text-red-700">{message}</p>
+  return <p className="field-error">{message}</p>
 }
 
 function FormBuilderSkeleton() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
       <div className="space-y-4">
-        <div className="h-48 animate-pulse rounded-2xl bg-stone-200" />
-        <div className="h-48 animate-pulse rounded-2xl bg-stone-200" />
+        <div className="skeleton h-48" />
+        <div className="skeleton h-48" />
       </div>
-      <div className="h-96 animate-pulse rounded-2xl bg-stone-200" />
+      <div className="skeleton h-96" />
     </div>
   )
 }
@@ -49,11 +50,11 @@ function OptionsEditor({ options = [], onChange, onAdd, onRemove, error }) {
   return (
     <div className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Options</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Options</p>
         <button
           type="button"
           onClick={onAdd}
-          className="rounded-lg border border-stone-300 px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:bg-stone-100"
+          className="btn-secondary btn-sm"
         >
           Add option
         </button>
@@ -71,12 +72,12 @@ function OptionsEditor({ options = [], onChange, onAdd, onRemove, error }) {
                 onChange={(event) => onChange(index, event.target.value)}
                 placeholder={`Option ${index + 1}`}
                 maxLength={100}
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+                className="input py-1.5 text-sm"
               />
               <button
                 type="button"
                 onClick={() => onRemove(index)}
-                className="shrink-0 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-50"
+                className="shrink-0 btn-danger btn-sm"
               >
                 Remove
               </button>
@@ -92,6 +93,7 @@ function OptionsEditor({ options = [], onChange, onAdd, onRemove, error }) {
 
 export default function FormBuilderTab() {
   const { event, setEvent } = useOutletContext()
+  const toast = useToast()
   const [fields, setFields] = useState([])
   const [draft, setDraft] = useState(emptyDraft)
   const [loading, setLoading] = useState(true)
@@ -100,7 +102,6 @@ export default function FormBuilderTab() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
-  const [success, setSuccess] = useState('')
   const [draftError, setDraftError] = useState('')
 
   useEffect(() => {
@@ -126,7 +127,11 @@ export default function FormBuilderTab() {
         setFields(nextFields)
       })
       .catch((requestError) => {
-        if (active) setLoadError(getApiError(requestError))
+        if (active) {
+          const message = getApiError(requestError)
+          setLoadError(message)
+          toast.error(message)
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -135,7 +140,7 @@ export default function FormBuilderTab() {
     return () => {
       active = false
     }
-  }, [event._id, reloadKey])
+  }, [event._id, reloadKey, toast])
 
   function isLockedField(field) {
     return field.isDefault && (field.key === 'full_name' || field.key === 'email')
@@ -150,7 +155,6 @@ export default function FormBuilderTab() {
     setFields((current) => current.map((field) => (
       field.tempId === tempId ? { ...field, ...patch } : field
     )))
-    setSuccess('')
   }
 
   function handleFieldLabelChange(field, value) {
@@ -165,7 +169,6 @@ export default function FormBuilderTab() {
         return { ...item, label: value, key: uniqueKey(slugifyKey(value), otherKeys) }
       })
     })
-    setSuccess('')
   }
 
   function handleRequiredChange(field, checked) {
@@ -178,7 +181,6 @@ export default function FormBuilderTab() {
     setFields((current) => current
       .filter((item) => item.tempId !== field.tempId)
       .map((item, index) => ({ ...item, order: index })))
-    setSuccess('')
     setFormError('')
     setFieldErrors({})
   }
@@ -193,7 +195,6 @@ export default function FormBuilderTab() {
       next.splice(target, 0, item)
       return next.map((field, fieldIndex) => ({ ...field, order: fieldIndex }))
     })
-    setSuccess('')
     setFormError('')
     setFieldErrors({})
   }
@@ -305,7 +306,6 @@ export default function FormBuilderTab() {
     setDraftError('')
     setFormError('')
     setFieldErrors({})
-    setSuccess('')
   }
 
   async function handleSave() {
@@ -314,14 +314,13 @@ export default function FormBuilderTab() {
     if (validation.formError || Object.keys(validation.fieldErrors).length > 0) {
       setFormError(validation.formError || 'Please fix the highlighted fields.')
       setFieldErrors(validation.fieldErrors)
-      setSuccess('')
+      toast.warning('Please fix the highlighted fields.')
       return
     }
 
     setSaving(true)
     setFormError('')
     setFieldErrors({})
-    setSuccess('')
 
     try {
       const { data } = await api.put(`/events/${event._id}/form`, {
@@ -347,10 +346,11 @@ export default function FormBuilderTab() {
         setEvent((current) => ({ ...current, formFields: data.formFields }))
       }
 
-      setSuccess('Registration form saved.')
+      toast.success('Registration form saved.')
     } catch (requestError) {
       setFieldErrors(getFieldErrors(requestError))
       setFormError(getApiError(requestError))
+      toast.error(getApiError(requestError))
     } finally {
       setSaving(false)
     }
@@ -371,33 +371,33 @@ export default function FormBuilderTab() {
           type="button"
           onClick={handleSave}
           disabled={saving || loading || Boolean(loadError)}
-          className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary"
         >
+          {saving && (
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+            />
+          )}
           {saving ? 'Saving…' : 'Save form'}
         </button>
       </div>
 
       {generalError && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div role="alert" className="alert-error">
           {generalError}
-        </div>
-      )}
-
-      {success && (
-        <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          {success}
         </div>
       )}
 
       {loading ? (
         <FormBuilderSkeleton />
       ) : loadError ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 shadow-sm">
           <p className="text-sm text-red-800">{loadError}</p>
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="mt-4 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+            className="mt-4 btn-primary"
           >
             Try again
           </button>
@@ -405,7 +405,7 @@ export default function FormBuilderTab() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div className="space-y-5">
-            <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+            <section className="card p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-lg font-semibold tracking-tight">Fields</h3>
@@ -426,19 +426,20 @@ export default function FormBuilderTab() {
                     const requiredLocked = locked
 
                     return (
-                      <div key={field.tempId} className="rounded-xl border border-stone-200 p-4">
+                      <div key={field.tempId} className="rounded-xl border border-stone-200/80 bg-white p-4 shadow-sm">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex min-w-0 flex-1 items-start gap-3">
                             <span className="mt-2 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-stone-100 text-xs font-semibold text-stone-600">
                               {index + 1}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <label htmlFor={`field-label-${field.tempId}`} className="text-sm font-medium text-stone-800">
+                              <label htmlFor={`field-label-${field.tempId}`} className="label">
                                 Label
                               </label>
                               <input
                                 id={`field-label-${field.tempId}`}
                                 type="text"
+                                aria-invalid={Boolean(fieldErrors[`formFields.${index}.label`])}
                                 maxLength={100}
                                 value={field.label}
                                 onChange={(changeEvent) => handleFieldLabelChange(field, changeEvent.target.value)}
@@ -470,7 +471,7 @@ export default function FormBuilderTab() {
                               disabled={index === 0}
                               title="Move up"
                               aria-label={`Move ${field.label} up`}
-                              className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="btn-secondary btn-sm"
                             >
                               ↑
                             </button>
@@ -480,7 +481,7 @@ export default function FormBuilderTab() {
                               disabled={index === fields.length - 1}
                               title="Move down"
                               aria-label={`Move ${field.label} down`}
-                              className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="btn-secondary btn-sm"
                             >
                               ↓
                             </button>
@@ -489,7 +490,7 @@ export default function FormBuilderTab() {
                               onClick={() => removeField(field)}
                               disabled={locked}
                               title={locked ? lockedReason(field) : 'Remove field'}
-                              className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="btn-danger btn-sm"
                             >
                               Remove
                             </button>
@@ -498,12 +499,13 @@ export default function FormBuilderTab() {
 
                         <div className="mt-4 grid gap-4 sm:grid-cols-2">
                           <div>
-                            <label htmlFor={`field-placeholder-${field.tempId}`} className="text-sm font-medium text-stone-800">
+                            <label htmlFor={`field-placeholder-${field.tempId}`} className="label">
                               Placeholder <span className="font-normal text-stone-500">(optional)</span>
                             </label>
                             <input
                               id={`field-placeholder-${field.tempId}`}
                               type="text"
+                              aria-invalid={Boolean(fieldErrors[`formFields.${index}.placeholder`])}
                               maxLength={200}
                               value={field.placeholder}
                               onChange={(changeEvent) => updateField(field.tempId, { placeholder: changeEvent.target.value })}
@@ -546,21 +548,21 @@ export default function FormBuilderTab() {
               )}
             </section>
 
-            <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+            <section className="card p-5 sm:p-6">
               <h3 className="text-lg font-semibold tracking-tight">Add a field</h3>
               <p className="mt-1 text-sm text-stone-600">
                 The answer key is generated automatically from the label.
               </p>
 
               {draftError && (
-                <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                <p role="alert" className="mt-4 alert-error">
                   {draftError}
                 </p>
               )}
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="new-field-type" className="text-sm font-medium text-stone-800">Type</label>
+                  <label htmlFor="new-field-type" className="label">Type</label>
                   <select
                     id="new-field-type"
                     value={draft.type}
@@ -574,7 +576,7 @@ export default function FormBuilderTab() {
                 </div>
 
                 <div>
-                  <label htmlFor="new-field-label" className="text-sm font-medium text-stone-800">Label</label>
+                  <label htmlFor="new-field-label" className="label">Label</label>
                   <input
                     id="new-field-label"
                     type="text"
@@ -590,7 +592,7 @@ export default function FormBuilderTab() {
                 </div>
 
                 <div>
-                  <label htmlFor="new-field-placeholder" className="text-sm font-medium text-stone-800">
+                  <label htmlFor="new-field-placeholder" className="label">
                     Placeholder <span className="font-normal text-stone-500">(optional)</span>
                   </label>
                   <input
@@ -630,7 +632,7 @@ export default function FormBuilderTab() {
                 <button
                   type="button"
                   onClick={addField}
-                  className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+                  className="btn-primary"
                 >
                   Add field
                 </button>
@@ -642,7 +644,7 @@ export default function FormBuilderTab() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-primary"
               >
                 {saving ? 'Saving…' : 'Save form'}
               </button>
@@ -650,7 +652,7 @@ export default function FormBuilderTab() {
           </div>
 
           <aside className="lg:sticky lg:top-6 lg:self-start">
-            <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+            <section className="card p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-lg font-semibold tracking-tight">Form preview</h3>
                 <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
@@ -668,7 +670,7 @@ export default function FormBuilderTab() {
               <button
                 type="button"
                 disabled
-                className="mt-4 w-full rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white opacity-60"
+                className="btn-primary mt-4 w-full"
               >
                 Register (preview)
               </button>

@@ -103,9 +103,13 @@ foreach ($mode in 'local', 'demo', 'production') {
 }
 ```
 
-Server settings: `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, `CLOUDINARY_*` and `SMTP_*`. Client setting: `VITE_API_URL`. Local defaults use API port 5000, client port 5173 and the database `eventhive_local`.
+Server settings: `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, `CORS_ORIGINS`, `TRUST_PROXY`, `CLOUDINARY_*` and `SMTP_*`. Client settings: `VITE_API_URL` and `VITE_DEV_PORT`. Local defaults use API port 5000, client port 5173 and the database `eventhive_local`.
 
-`VITE_API_URL` is the single place the frontend reads the API address. It must match the server `PORT`: locally `http://localhost:5000/api`, and in a deployment the public API origin plus `/api`.
+`VITE_API_URL` is the single place the frontend reads the API address. It must match the server `PORT`: locally `http://localhost:5000/api`, and in a deployment the public API origin plus `/api`. The value is baked into the build, so set it before running `npm run build` on the hosting platform.
+
+`CLIENT_URL` is the canonical frontend origin used for public event links. `CORS_ORIGINS` is a comma-separated list of every browser origin allowed to call the API. It must include both the production frontend URL and the local development URL (`http://localhost:5173`). `TRUST_PROXY` should be `true` (or the number of proxy hops) behind a hosting reverse proxy and `false` for direct local access.
+
+On a hosting platform the `.env.*` files are optional: the server also reads variables injected directly by the platform. A file is only required when running locally without exported variables.
 
 `APP_ENV` selects the file, and the npm scripts set it for you:
 

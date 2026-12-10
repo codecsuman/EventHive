@@ -23,7 +23,7 @@ export default function SpeakersSection({ section, muted }) {
           {items.map((item, index) => (
             <article
               key={index}
-              className="rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-5 shadow-sm"
+              className="rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="flex items-center gap-3">
                 {item.photo ? (

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { api, getApiError } from '../../api/axios.js'
+import { useToast } from '../../hooks/useToast.js'
 import { todayInputValue, toDateInput } from '../../utils/eventForm.js'
 import { publicEventUrl } from '../../utils/publicEvent.js'
 import ConfirmDialog from '../ConfirmDialog.jsx'
@@ -33,10 +34,10 @@ function ChecklistItem({ ready, children }) {
 
 export default function PublishPanel() {
   const { event, setEvent } = useOutletContext()
+  const toast = useToast()
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [missing, setMissing] = useState([])
-  const [success, setSuccess] = useState('')
   const [confirm, setConfirm] = useState(null)
   const [copied, setCopied] = useState(false)
 
@@ -70,17 +71,19 @@ export default function PublishPanel() {
     setBusy(action)
     setError('')
     setMissing([])
-    setSuccess('')
     setCopied(false)
 
     try {
       const { data } = await api.post(`/events/${event._id}/${action}`)
       setEvent(data.event)
-      setSuccess(ACTION_MESSAGES[action] ?? 'Event updated.')
+      const message = ACTION_MESSAGES[action] ?? 'Event updated.'
+      toast.success(message)
       return true
     } catch (requestError) {
-      setError(getApiError(requestError))
+      const message = getApiError(requestError)
+      setError(message)
       setMissing(requestError.response?.data?.missing ?? [])
+      toast.error(message)
       return false
     } finally {
       setBusy('')
@@ -90,7 +93,6 @@ export default function PublishPanel() {
   function askConfirmation(action) {
     setError('')
     setMissing([])
-    setSuccess('')
 
     if (action === 'unpublish') {
       setConfirm({
@@ -124,14 +126,16 @@ export default function PublishPanel() {
     try {
       await navigator.clipboard.writeText(publicUrl)
       setCopied(true)
+      toast.success('Link copied')
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
       window.prompt('Copy this public link:', publicUrl)
+      toast.warning('Could not copy automatically. Copy the link from the dialog.')
     }
   }
 
   return (
-    <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -177,8 +181,14 @@ export default function PublishPanel() {
                 type="button"
                 onClick={() => runAction('publish')}
                 disabled={Boolean(busy)}
-                className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-primary"
               >
+                {busy === 'publish' && (
+                  <span
+                    aria-hidden="true"
+                    className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                  />
+                )}
                 {busy === 'publish' ? 'Publishing…' : 'Publish event'}
               </button>
             )}
@@ -189,16 +199,28 @@ export default function PublishPanel() {
                   type="button"
                   onClick={() => askConfirmation('close')}
                   disabled={Boolean(busy)}
-                  className="rounded-lg border border-amber-300 px-4 py-2 text-sm font-semibold text-amber-900 transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-semibold text-amber-900 shadow-sm transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
+                  {busy === 'close' && (
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    />
+                  )}
                   {busy === 'close' ? 'Closing…' : 'Close registrations'}
                 </button>
                 <button
                   type="button"
                   onClick={() => askConfirmation('unpublish')}
                   disabled={Boolean(busy)}
-                  className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn-danger"
                 >
+                  {busy === 'unpublish' && (
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    />
+                  )}
                   {busy === 'unpublish' ? 'Unpublishing…' : 'Unpublish'}
                 </button>
               </>
@@ -210,16 +232,28 @@ export default function PublishPanel() {
                   type="button"
                   onClick={() => runAction('reopen')}
                   disabled={Boolean(busy)}
-                  className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn-primary"
                 >
+                  {busy === 'reopen' && (
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    />
+                  )}
                   {busy === 'reopen' ? 'Reopening…' : 'Reopen registrations'}
                 </button>
                 <button
                   type="button"
                   onClick={() => askConfirmation('unpublish')}
                   disabled={Boolean(busy)}
-                  className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn-danger"
                 >
+                  {busy === 'unpublish' && (
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    />
+                  )}
                   {busy === 'unpublish' ? 'Unpublishing…' : 'Unpublish'}
                 </button>
               </>
@@ -228,20 +262,20 @@ export default function PublishPanel() {
 
           {(status === 'published' || status === 'closed') && publicUrl && (
             <div className="mt-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Public link</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Public link</p>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                 <input
                   type="text"
                   readOnly
                   value={publicUrl}
                   aria-label="Public event link"
-                  className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-700"
+                  className="input min-w-0 flex-1 bg-stone-50 font-mono text-xs"
                 />
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={copyPublicLink}
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100"
+                    className="btn-secondary"
                   >
                     {copied ? 'Copied' : 'Copy link'}
                   </button>
@@ -249,7 +283,7 @@ export default function PublishPanel() {
                     href={publicUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-lg bg-stone-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+                    className="btn-primary"
                   >
                     Open page
                   </a>
@@ -262,18 +296,13 @@ export default function PublishPanel() {
 
       <div aria-live="polite">
         {error && (
-          <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div role="alert" className="mt-4 alert-error">
             {error}
             {missing.length > 0 && (
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 {missing.map((item) => <li key={item}>{item}</li>)}
               </ul>
             )}
-          </div>
-        )}
-        {success && !error && (
-          <div role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-            {success}
           </div>
         )}
       </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getApiError, getFieldErrors } from '../api/axios.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useToast } from '../hooks/useToast.js'
 
 const INITIAL_FORM = {
   name: '',
@@ -13,8 +14,6 @@ const INITIAL_FORM = {
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024
 const ALLOWED_LOGO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-
-const inputClass = 'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-200'
 
 function validateForm(values) {
   const errors = {}
@@ -48,18 +47,20 @@ function validateForm(values) {
 
 function FieldError({ id, message }) {
   if (!message) return null
-  return <p id={id} className="mt-1 text-sm text-red-700">{message}</p>
+  return <p id={id} className="field-error">{message}</p>
 }
 
 export default function Register() {
   const { register } = useAuth()
   const navigate = useNavigate()
+  const toast = useToast()
   const [form, setForm] = useState(INITIAL_FORM)
   const [logoFile, setLogoFile] = useState(null)
   const [logoPreview, setLogoPreview] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   useEffect(() => {
     if (!logoFile) {
@@ -92,6 +93,7 @@ export default function Register() {
     if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
       setLogoFile(null)
       setFieldErrors((current) => ({ ...current, logo: 'Logo must be a JPG, PNG or WebP image.' }))
+      toast.warning('Logo must be a JPG, PNG or WebP image.')
       event.target.value = ''
       return
     }
@@ -99,6 +101,7 @@ export default function Register() {
     if (file.size > MAX_LOGO_BYTES) {
       setLogoFile(null)
       setFieldErrors((current) => ({ ...current, logo: 'Logo must be 2 MB or smaller.' }))
+      toast.warning('Logo must be 2 MB or smaller.')
       event.target.value = ''
       return
     }
@@ -113,6 +116,7 @@ export default function Register() {
     const clientErrors = validateForm(form)
     if (Object.keys(clientErrors).length > 0) {
       setFieldErrors(clientErrors)
+      toast.warning('Please fix the highlighted fields.')
       return
     }
 
@@ -129,173 +133,208 @@ export default function Register() {
       if (logoFile) payload.append('logo', logoFile)
 
       await register(payload)
+      toast.success('Organization created. Welcome to EventHive!')
       navigate('/dashboard', { replace: true })
     } catch (error) {
-      setFormError(getApiError(error))
+      const message = getApiError(error)
+      setFormError(message)
       setFieldErrors(getFieldErrors(error))
+      toast.error(message)
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <main className="min-h-screen bg-stone-50 px-4 py-10 sm:px-6 sm:py-16">
-      <div className="mx-auto w-full max-w-2xl">
+    <main className="min-h-screen px-4 py-10 sm:px-6 sm:py-16">
+      <div className="mx-auto w-full max-w-3xl">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 text-xl font-bold">
-            <span aria-hidden="true" className="h-5 w-5 rotate-12 rounded-md bg-amber-500" />
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-sm font-black text-white">
+              E
+            </span>
             EventHive
           </Link>
-          <Link to="/login" className="text-sm font-medium text-stone-600 hover:text-stone-900">
+          <Link
+            to="/login"
+            className="text-sm font-medium text-stone-600 transition hover:text-stone-900"
+          >
             Already have an account? Log in
           </Link>
         </header>
 
-        <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Create your organization</h1>
-          <p className="mt-2 text-sm text-stone-600">
-            Set up an account to manage events and registrations.
-          </p>
+        <section className="card overflow-hidden">
+          <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-amber-500 to-stone-900" />
 
-          {formError && (
-            <div role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-              {formError}
-            </div>
-          )}
+          <div className="p-6 sm:p-8">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Create your organization</h1>
+            <p className="mt-2 text-sm text-stone-600">
+              Set up an account to manage events and registrations.
+            </p>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="name" className="text-sm font-medium text-stone-800">Organization name</label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  autoComplete="organization"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Acme Events"
-                  aria-invalid={Boolean(fieldErrors.name)}
-                  aria-describedby={fieldErrors.name ? 'name-error' : undefined}
-                  className={inputClass}
-                />
-                <FieldError id="name-error" message={fieldErrors.name} />
+            {formError && (
+              <div role="alert" className="alert-error mt-5">
+                {formError}
               </div>
+            )}
 
-              <div>
-                <label htmlFor="email" className="text-sm font-medium text-stone-800">Email</label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="hello@acme.com"
-                  aria-invalid={Boolean(fieldErrors.email)}
-                  aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                  className={inputClass}
-                />
-                <FieldError id="email-error" message={fieldErrors.email} />
-              </div>
-
-              <div>
-                <label htmlFor="phone" className="text-sm font-medium text-stone-800">Phone</label>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  value={form.phone}
-                  onChange={handleChange}
-                  placeholder="9876543210"
-                  aria-invalid={Boolean(fieldErrors.phone)}
-                  aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
-                  className={inputClass}
-                />
-                <FieldError id="phone-error" message={fieldErrors.phone} />
-              </div>
-
-              <div>
-                <label htmlFor="password" className="text-sm font-medium text-stone-800">Password</label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="At least 8 characters"
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  aria-describedby={fieldErrors.password ? 'password-error' : undefined}
-                  className={inputClass}
-                />
-                <FieldError id="password-error" message={fieldErrors.password} />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="logo" className="text-sm font-medium text-stone-800">Logo <span className="font-normal text-stone-500">(optional)</span></label>
-              <div className="mt-2 flex flex-wrap items-center gap-4">
-                {logoPreview ? (
-                  <img
-                    src={logoPreview}
-                    alt="Selected logo preview"
-                    className="h-16 w-16 rounded-xl border border-stone-200 object-cover"
-                  />
-                ) : (
-                  <div className="grid h-16 w-16 place-items-center rounded-xl border border-dashed border-stone-300 text-xs text-stone-400">
-                    Logo
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
+            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="name" className="label">Organization name</label>
                   <input
-                    id="logo"
-                    name="logo"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleLogoChange}
-                    className="block w-full text-sm text-stone-600 file:mr-3 file:rounded-md file:border-0 file:bg-stone-900 file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-stone-700"
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="organization"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Acme Events"
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    aria-describedby={fieldErrors.name ? 'name-error' : undefined}
+                    className="input mt-1.5"
                   />
-                  <p className="mt-1 text-xs text-stone-500">JPG, PNG or WebP, up to 2 MB.</p>
-                  <FieldError id="logo-error" message={fieldErrors.logo} />
+                  <FieldError id="name-error" message={fieldErrors.name} />
+                </div>
+
+                <div>
+                  <label htmlFor="email" className="label">Email</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="hello@acme.com"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+                    className="input mt-1.5"
+                  />
+                  <FieldError id="email-error" message={fieldErrors.email} />
+                </div>
+
+                <div>
+                  <label htmlFor="phone" className="label">Phone</label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="9876543210"
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
+                    className="input mt-1.5"
+                  />
+                  <FieldError id="phone-error" message={fieldErrors.phone} />
+                </div>
+
+                <div>
+                  <label htmlFor="password" className="label">Password</label>
+                  <div className="relative mt-1.5">
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={form.password}
+                      onChange={handleChange}
+                      placeholder="At least 8 characters"
+                      aria-invalid={Boolean(fieldErrors.password)}
+                      aria-describedby={fieldErrors.password ? 'password-error' : undefined}
+                      className="input pr-16"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((current) => !current)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute inset-y-0 right-2 my-auto h-8 rounded-lg px-2 text-xs font-semibold text-stone-500 transition hover:bg-stone-100 hover:text-stone-800"
+                    >
+                      {showPassword ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                  <FieldError id="password-error" message={fieldErrors.password} />
                 </div>
               </div>
-            </div>
 
-            <div>
-              <div className="flex items-center justify-between gap-3">
-                <label htmlFor="description" className="text-sm font-medium text-stone-800">Description <span className="font-normal text-stone-500">(optional)</span></label>
-                <span className="text-xs text-stone-500">{form.description.length}/500</span>
+              <div>
+                <label htmlFor="logo" className="label">
+                  Logo <span className="font-normal text-stone-500">(optional)</span>
+                </label>
+                <div className="mt-2 flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-stone-300 bg-stone-50/60 p-4">
+                  {logoPreview ? (
+                    <img
+                      src={logoPreview}
+                      alt="Selected logo preview"
+                      className="h-16 w-16 rounded-xl border border-stone-200 object-cover shadow-sm"
+                    />
+                  ) : (
+                    <div className="grid h-16 w-16 place-items-center rounded-xl border border-dashed border-stone-300 bg-white text-xs font-medium text-stone-400">
+                      Logo
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <input
+                      id="logo"
+                      name="logo"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleLogoChange}
+                      className="block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-900 file:px-3.5 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-stone-800"
+                    />
+                    <p className="mt-1.5 text-xs text-stone-500">JPG, PNG or WebP, up to 2 MB.</p>
+                    <FieldError id="logo-error" message={fieldErrors.logo} />
+                  </div>
+                </div>
               </div>
-              <textarea
-                id="description"
-                name="description"
-                rows={4}
-                maxLength={500}
-                value={form.description}
-                onChange={handleChange}
-                placeholder="Tell attendees what your organization does."
-                aria-invalid={Boolean(fieldErrors.description)}
-                aria-describedby={fieldErrors.description ? 'description-error' : undefined}
-                className={inputClass}
-              />
-              <FieldError id="description-error" message={fieldErrors.description} />
-            </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex items-center justify-center rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {submitting ? 'Creating account…' : 'Create account'}
-              </button>
-              <Link to="/login" className="text-sm font-medium text-stone-600 hover:text-stone-900">
-                I already have an account
-              </Link>
-            </div>
-          </form>
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <label htmlFor="description" className="label">
+                    Description <span className="font-normal text-stone-500">(optional)</span>
+                  </label>
+                  <span className="text-xs font-medium text-stone-500">{form.description.length}/500</span>
+                </div>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows={4}
+                  maxLength={500}
+                  value={form.description}
+                  onChange={handleChange}
+                  placeholder="Tell attendees what your organization does."
+                  aria-invalid={Boolean(fieldErrors.description)}
+                  aria-describedby={fieldErrors.description ? 'description-error' : undefined}
+                  className="input mt-1.5 resize-y"
+                />
+                <FieldError id="description-error" message={fieldErrors.description} />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn-primary"
+                >
+                  {submitting && (
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    />
+                  )}
+                  {submitting ? 'Creating account…' : 'Create account'}
+                </button>
+                <Link
+                  to="/login"
+                  className="text-sm font-medium text-stone-600 transition hover:text-stone-900"
+                >
+                  I already have an account
+                </Link>
+              </div>
+            </form>
+          </div>
         </section>
       </div>
     </main>

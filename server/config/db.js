@@ -51,7 +51,7 @@ async function prepareSrvLookup(uri) {
 
   const servers = configuredDnsServers()
   if (!servers.length) {
-    throw new Error(`Cannot resolve the MongoDB SRV record for ${host}: no DNS servers configured. Set DNS_SERVERS in server/.env.${env.APP_ENV}.`)
+    throw new Error(`Cannot resolve the MongoDB SRV record for ${host}: no DNS servers configured. Set DNS_SERVERS in the environment.`)
   }
 
   try {
@@ -59,7 +59,7 @@ async function prepareSrvLookup(uri) {
     await dns.promises.resolveSrv(`_mongodb._tcp.${host}`)
   } catch (error) {
     throw new Error(
-      `Cannot resolve the MongoDB SRV record for ${host}. Check the network connection or set DNS_SERVERS in server/.env.${env.APP_ENV}.`,
+      `Cannot resolve the MongoDB SRV record for ${host}. Check the network connection or set DNS_SERVERS in the environment.`,
       { cause: error },
     )
   }
@@ -120,7 +120,7 @@ export async function connectDatabase() {
     return mongoose.connection
   }
 
-  console.log(`Environment: server/${env.ENV_FILE} (APP_ENV=${env.APP_ENV})`)
+  console.log(`Environment: ${env.ENV_FILE} (APP_ENV=${env.APP_ENV})`)
   console.log(`MongoDB host: ${mongoHost(env.MONGO_URI)}`)
   console.log(`MongoDB timeouts: serverSelection=${env.MONGO_SERVER_SELECTION_TIMEOUT_MS}ms, connect=${env.MONGO_CONNECT_TIMEOUT_MS}ms; DNS_SERVERS=${env.DNS_SERVERS ?? DEFAULT_DNS_SERVERS.join(',')}`)
 

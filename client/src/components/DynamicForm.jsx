@@ -1,5 +1,5 @@
 const inputClass =
-  'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600'
+  'input mt-1.5'
 
 function inputType(type) {
   if (type === 'email') return 'email'
@@ -25,7 +25,7 @@ export default function DynamicForm({
 
   if (orderedFields.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500">
+      <p className="rounded-xl border border-dashed border-stone-300 bg-stone-50/60 p-6 text-center text-sm text-stone-500">
         No form fields yet.
       </p>
     )
@@ -43,7 +43,7 @@ export default function DynamicForm({
 
         return (
           <div key={field._id || field.key}>
-            <LabelTag htmlFor={isGroup ? undefined : inputId} className="text-sm font-medium text-stone-800">
+            <LabelTag htmlFor={isGroup ? undefined : inputId} className="label">
               {field.label}
               {field.required && <span className="ml-0.5 text-red-600">*</span>}
             </LabelTag>
@@ -81,20 +81,30 @@ export default function DynamicForm({
 
             {field.type === 'radio' && (
               <div className="mt-2 space-y-2" role="radiogroup" aria-describedby={describedBy}>
-                {(field.options ?? []).map((option) => (
-                  <label key={option} className="flex items-center gap-2 text-sm text-stone-700">
-                    <input
-                      type="radio"
-                      name={`${idPrefix}-${field.key}`}
-                      value={option}
-                      checked={current === option}
-                      onChange={() => change(field.key, option)}
-                      disabled={disabled}
-                      className="h-4 w-4 border-stone-300 text-amber-600 focus:ring-amber-500 disabled:cursor-not-allowed"
-                    />
-                    {option}
-                  </label>
-                ))}
+                {(field.options ?? []).map((option) => {
+                  const checked = current === option
+                  return (
+                    <label
+                      key={option}
+                      className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition duration-150 ${
+                        checked
+                          ? 'border-amber-300 bg-amber-50/70 text-stone-900 shadow-sm'
+                          : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50'
+                      } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name={`${idPrefix}-${field.key}`}
+                        value={option}
+                        checked={checked}
+                        onChange={() => change(field.key, option)}
+                        disabled={disabled}
+                        className="h-4 w-4 border-stone-300 text-amber-600 focus:ring-amber-500 disabled:cursor-not-allowed"
+                      />
+                      <span>{option}</span>
+                    </label>
+                  )
+                })}
               </div>
             )}
 
@@ -102,12 +112,20 @@ export default function DynamicForm({
               <div className="mt-2 space-y-2" aria-describedby={describedBy}>
                 {(field.options ?? []).map((option) => {
                   const selected = Array.isArray(current) ? current : []
+                  const checked = selected.includes(option)
                   return (
-                    <label key={option} className="flex items-center gap-2 text-sm text-stone-700">
+                    <label
+                      key={option}
+                      className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition duration-150 ${
+                        checked
+                          ? 'border-amber-300 bg-amber-50/70 text-stone-900 shadow-sm'
+                          : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50'
+                      } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
+                    >
                       <input
                         type="checkbox"
                         value={option}
-                        checked={selected.includes(option)}
+                        checked={checked}
                         onChange={(event) => {
                           const next = event.target.checked
                             ? [...selected, option]
@@ -117,7 +135,7 @@ export default function DynamicForm({
                         disabled={disabled}
                         className="h-4 w-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500 disabled:cursor-not-allowed"
                       />
-                      {option}
+                      <span>{option}</span>
                     </label>
                   )
                 })}
@@ -143,7 +161,7 @@ export default function DynamicForm({
             )}
 
             {error && (
-              <p id={`${inputId}-error`} className="mt-1 text-sm text-red-700">
+              <p id={`${inputId}-error`} className="field-error">
                 {error}
               </p>
             )}

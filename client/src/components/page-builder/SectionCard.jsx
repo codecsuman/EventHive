@@ -36,8 +36,8 @@ export default function SectionCard({
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl border shadow-sm transition ${
-        section.visible ? 'border-stone-200 bg-white' : 'border-stone-200 bg-stone-50'
+      className={`overflow-hidden rounded-2xl border shadow-card transition duration-200 ${
+        section.visible ? 'border-stone-200/80 bg-white' : 'border-stone-200 bg-stone-50'
       }`}
     >
       <div className="flex flex-wrap items-center gap-2 p-3">
@@ -46,21 +46,21 @@ export default function SectionCard({
           onClick={onToggle}
           aria-label={expanded ? `Collapse ${typeLabel} section` : `Expand ${typeLabel} section`}
           aria-expanded={expanded}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 transition hover:border-amber-400 hover:text-stone-900"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-stone-200 bg-white text-stone-600 shadow-sm transition hover:border-amber-300 hover:text-stone-900"
         >
           <span className={`inline-block transition-transform ${expanded ? 'rotate-90' : ''}`}>
             ▸
           </span>
         </button>
 
-        <span className="shrink-0 rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-stone-600">
+        <span className="shrink-0 rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-600">
           {typeLabel}
         </span>
 
         <input
           id={titleId}
           aria-label={`${typeLabel} section title`}
-          className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm font-semibold text-stone-900 outline-none transition hover:border-stone-300 focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-200"
+          className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm font-semibold text-stone-900 outline-none transition hover:border-stone-300 focus:border-amber-400 focus:bg-white focus:ring-4 focus:ring-amber-100"
           value={section.title}
           maxLength={100}
           onChange={(event) => onUpdate({ title: event.target.value })}
@@ -68,7 +68,7 @@ export default function SectionCard({
 
         <label
           htmlFor={visibleId}
-          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700"
+          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:border-stone-300"
         >
           <input
             id={visibleId}
@@ -86,7 +86,7 @@ export default function SectionCard({
             onClick={() => onMove(-1)}
             disabled={index === 0}
             aria-label={`Move ${typeLabel} section up`}
-            className="h-8 w-8 rounded-lg border border-stone-300 bg-white text-sm text-stone-600 transition hover:border-amber-400 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-stone-200 bg-white text-sm text-stone-600 shadow-sm transition hover:border-amber-300 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-40"
           >
             ↑
           </button>
@@ -95,7 +95,7 @@ export default function SectionCard({
             onClick={() => onMove(1)}
             disabled={index === total - 1}
             aria-label={`Move ${typeLabel} section down`}
-            className="h-8 w-8 rounded-lg border border-stone-300 bg-white text-sm text-stone-600 transition hover:border-amber-400 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-stone-200 bg-white text-sm text-stone-600 shadow-sm transition hover:border-amber-300 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-40"
           >
             ↓
           </button>
@@ -103,7 +103,7 @@ export default function SectionCard({
             type="button"
             onClick={onRemove}
             aria-label={`Remove ${typeLabel} section`}
-            className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition hover:border-red-300 hover:text-red-700"
+            className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 shadow-sm transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
           >
             Remove
           </button>

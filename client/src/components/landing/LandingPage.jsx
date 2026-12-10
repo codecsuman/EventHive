@@ -80,23 +80,23 @@ export default function LandingPage({
         )}
         <div className="absolute inset-0 bg-stone-950/40" />
 
-        <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
               {event.category && (
-                <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1">
+                <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 backdrop-blur-sm">
                   {event.category}
                 </span>
               )}
-              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1">
+              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 backdrop-blur-sm">
                 {formatEventDate(event.date)}
               </span>
               {event.startTime && (
-                <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1">
+                <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 backdrop-blur-sm">
                   {event.startTime}{event.endTime ? ` – ${event.endTime}` : ''}
                 </span>
               )}
-              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1">
+              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 backdrop-blur-sm">
                 {venueLabel}
               </span>
             </div>
@@ -143,7 +143,7 @@ export default function LandingPage({
               <a
                 href="#registration"
                 onClick={preview ? (clickEvent) => clickEvent.preventDefault() : undefined}
-                className={`inline-flex px-5 py-3 text-sm font-semibold shadow-lg transition hover:opacity-90 ${radiusClass}`}
+                className={`inline-flex px-5 py-3 text-sm font-semibold shadow-lg transition duration-200 hover:-translate-y-0.5 hover:opacity-95 hover:shadow-xl ${radiusClass}`}
                 style={{
                   backgroundColor: 'var(--primary)',
                   color: 'var(--primary-contrast)',
@@ -171,7 +171,7 @@ export default function LandingPage({
       })}
 
       <section id="registration" style={{ backgroundColor: 'var(--muted-bg)' }}>
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
           {registration ?? (
             <div
               className="rounded-2xl border border-dashed p-8 text-center shadow-sm"

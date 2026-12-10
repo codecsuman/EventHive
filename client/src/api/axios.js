@@ -1,8 +1,14 @@
 import axios from 'axios'
 import { clearToken, getToken } from './tokenStorage.js'
 
+const baseURL = String(import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '')
+
+if (!baseURL) {
+  throw new Error('VITE_API_URL is not configured. Set it in the client environment before starting or building the app.')
+}
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL,
   timeout: 15000,
 })
 

@@ -15,7 +15,7 @@ export default function ContactSection({ section, muted }) {
             {email && (
               <a
                 href={`mailto:${email}`}
-                className="rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition hover:border-[color:var(--primary)]"
+                className="rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[color:var(--primary)] hover:shadow-md"
               >
                 <span className="block text-xs font-semibold uppercase tracking-wide text-[color:var(--soft-text)]">
                   Email
@@ -28,7 +28,7 @@ export default function ContactSection({ section, muted }) {
             {phone && (
               <a
                 href={`tel:${phone.replace(/[^\d+]/g, '')}`}
-                className="rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition hover:border-[color:var(--primary)]"
+                className="rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[color:var(--primary)] hover:shadow-md"
               >
                 <span className="block text-xs font-semibold uppercase tracking-wide text-[color:var(--soft-text)]">
                   Phone

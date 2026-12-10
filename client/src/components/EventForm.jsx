@@ -15,18 +15,18 @@ import {
 
 const STEP_LABELS = ['Basic details', 'Organizer', 'Media', 'Review']
 
-const inputClass = 'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-200'
+const inputClass = 'input mt-1.5'
 
-const fileClass = 'block w-full text-sm text-stone-600 file:mr-3 file:rounded-md file:border-0 file:bg-stone-900 file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-stone-700'
+const fileClass = 'block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-900 file:px-3.5 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-stone-800'
 
 function FieldError({ id, message }) {
   if (!message) return null
-  return <p id={id} className="mt-1 text-sm text-red-700">{message}</p>
+  return <p id={id} className="field-error">{message}</p>
 }
 
 function ReviewItem({ label, value }) {
   return (
-    <div className="rounded-xl bg-stone-50 p-4">
+    <div className="rounded-xl bg-stone-50 p-4 ring-1 ring-inset ring-stone-200/60">
       <dt className="text-xs font-medium uppercase tracking-wide text-stone-500">{label}</dt>
       <dd className="mt-1 break-words text-sm font-medium text-stone-800">{value || '—'}</dd>
     </div>
@@ -64,7 +64,7 @@ function StepIndicator({ currentStep }) {
               >
                 {complete ? '✓' : number}
               </span>
-              <span className="text-sm font-medium text-stone-800">{label}</span>
+              <span className="label">{label}</span>
             </div>
           </li>
         )
@@ -174,11 +174,11 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
   }
 
   return (
-    <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+    <section className="card p-6 sm:p-8">
       <StepIndicator currentStep={step} />
 
       {formError && (
-        <div role="alert" className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div role="alert" className="mt-6 alert-error">
           {formError}
         </div>
       )}
@@ -187,7 +187,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
         {step === 1 && (
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="name" className="text-sm font-medium text-stone-800">Event name</label>
+              <label htmlFor="name" className="label">Event name</label>
               <input
                 id="name"
                 name="name"
@@ -204,7 +204,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
 
             <div className="sm:col-span-2">
               <div className="flex items-center justify-between gap-3">
-                <label htmlFor="description" className="text-sm font-medium text-stone-800">Description</label>
+                <label htmlFor="description" className="label">Description</label>
                 <span className="text-xs text-stone-500">{values.description.length}/5000</span>
               </div>
               <textarea
@@ -223,7 +223,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="category" className="text-sm font-medium text-stone-800">Category</label>
+              <label htmlFor="category" className="label">Category</label>
               <select
                 id="category"
                 name="category"
@@ -242,7 +242,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="date" className="text-sm font-medium text-stone-800">Date</label>
+              <label htmlFor="date" className="label">Date</label>
               <input
                 id="date"
                 name="date"
@@ -258,7 +258,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="startTime" className="text-sm font-medium text-stone-800">Start time</label>
+              <label htmlFor="startTime" className="label">Start time</label>
               <input
                 id="startTime"
                 name="startTime"
@@ -273,7 +273,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="endTime" className="text-sm font-medium text-stone-800">End time</label>
+              <label htmlFor="endTime" className="label">End time</label>
               <input
                 id="endTime"
                 name="endTime"
@@ -288,7 +288,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div className="sm:col-span-2">
-              <span className="text-sm font-medium text-stone-800">Mode</span>
+              <span className="label">Mode</span>
               <div className="mt-2 flex flex-wrap gap-4">
                 {['offline', 'online'].map((modeValue) => (
                   <label key={modeValue} className="flex items-center gap-2 text-sm text-stone-700">
@@ -309,7 +309,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
 
             {values.mode === 'offline' ? (
               <div className="sm:col-span-2">
-                <label htmlFor="venue" className="text-sm font-medium text-stone-800">Venue</label>
+                <label htmlFor="venue" className="label">Venue</label>
                 <input
                   id="venue"
                   name="venue"
@@ -325,7 +325,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
               </div>
             ) : (
               <div className="sm:col-span-2">
-                <label htmlFor="meetingLink" className="text-sm font-medium text-stone-800">Meeting link</label>
+                <label htmlFor="meetingLink" className="label">Meeting link</label>
                 <input
                   id="meetingLink"
                   name="meetingLink"
@@ -351,7 +351,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="organizer-name" className="text-sm font-medium text-stone-800">Organizer name</label>
+              <label htmlFor="organizer-name" className="label">Organizer name</label>
               <input
                 id="organizer-name"
                 name="organizer.name"
@@ -367,7 +367,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="organizer-email" className="text-sm font-medium text-stone-800">Organizer email <span className="font-normal text-stone-500">(optional)</span></label>
+              <label htmlFor="organizer-email" className="label">Organizer email <span className="font-normal text-stone-500">(optional)</span></label>
               <input
                 id="organizer-email"
                 name="organizer.email"
@@ -383,7 +383,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="organizer-phone" className="text-sm font-medium text-stone-800">Organizer phone <span className="font-normal text-stone-500">(optional)</span></label>
+              <label htmlFor="organizer-phone" className="label">Organizer phone <span className="font-normal text-stone-500">(optional)</span></label>
               <input
                 id="organizer-phone"
                 name="organizer.phone"
@@ -404,7 +404,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="contact-email" className="text-sm font-medium text-stone-800">Contact email</label>
+              <label htmlFor="contact-email" className="label">Contact email</label>
               <input
                 id="contact-email"
                 name="contact.email"
@@ -420,7 +420,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="contact-phone" className="text-sm font-medium text-stone-800">Contact phone <span className="font-normal text-stone-500">(optional)</span></label>
+              <label htmlFor="contact-phone" className="label">Contact phone <span className="font-normal text-stone-500">(optional)</span></label>
               <input
                 id="contact-phone"
                 name="contact.phone"
@@ -445,7 +445,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="banner" className="text-sm font-medium text-stone-800">Banner <span className="font-normal text-stone-500">(optional)</span></label>
+              <label htmlFor="banner" className="label">Banner <span className="font-normal text-stone-500">(optional)</span></label>
               <div className="mt-2">
                 {bannerPreview ? (
                   <img src={bannerPreview} alt="Banner preview" className="h-40 w-full rounded-xl border border-stone-200 object-cover sm:h-52" />
@@ -468,7 +468,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <label htmlFor="logo" className="text-sm font-medium text-stone-800">Logo <span className="font-normal text-stone-500">(optional)</span></label>
+              <label htmlFor="logo" className="label">Logo <span className="font-normal text-stone-500">(optional)</span></label>
               <div className="mt-2 flex flex-wrap items-center gap-4">
                 {logoPreview ? (
                   <img src={logoPreview} alt="Logo preview" className="h-20 w-20 rounded-xl border border-stone-200 object-cover" />
@@ -502,7 +502,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Event details</h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Event details</h3>
               <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                 <ReviewItem label="Name" value={values.name} />
                 <ReviewItem label="Category" value={values.category} />
@@ -514,14 +514,14 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Description</h3>
-              <p className="mt-2 whitespace-pre-line rounded-xl bg-stone-50 p-4 text-sm text-stone-700">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Description</h3>
+              <p className="mt-2 whitespace-pre-line rounded-xl bg-stone-50 p-4 ring-1 ring-inset ring-stone-200/60 text-sm text-stone-700">
                 {values.description || '—'}
               </p>
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Organizer and contact</h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Organizer and contact</h3>
               <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                 <ReviewItem label="Organizer" value={values['organizer.name']} />
                 <ReviewItem label="Organizer email" value={values['organizer.email']} />
@@ -532,7 +532,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Media</h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Media</h3>
               <div className="mt-3 flex flex-wrap gap-5">
                 <div>
                   <p className="text-xs font-medium text-stone-500">Banner</p>
@@ -557,7 +557,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
               </div>
             </div>
 
-            <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="alert-warning">
               {mode === 'create'
                 ? 'This event will be saved as a draft. Publishing tools arrive in a later phase.'
                 : 'Your changes will be saved immediately. Publishing tools arrive in a later phase.'}
@@ -570,7 +570,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             type="button"
             onClick={handleBack}
             disabled={step === 1 || submitting}
-            className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn-secondary"
           >
             Back
           </button>
@@ -579,7 +579,7 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             <button
               type="button"
               onClick={handleNext}
-              className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+              className="btn-primary"
             >
               Next
             </button>
@@ -587,8 +587,14 @@ export default function EventForm({ mode = 'create', initialData = null, onSubmi
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary"
             >
+              {submitting && (
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                />
+              )}
               {submitting ? 'Saving…' : mode === 'create' ? 'Save as draft' : 'Save changes'}
             </button>
           )}

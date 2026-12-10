@@ -5,6 +5,7 @@ export default function ConfirmDialog({
   title,
   message,
   confirmLabel = 'Delete',
+  busyLabel = 'Working…',
   busy = false,
   error = '',
   onCancel,
@@ -24,13 +25,34 @@ export default function ConfirmDialog({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-stone-950/40 p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <h2 id="confirm-dialog-title" className="text-lg font-semibold tracking-tight">{title}</h2>
-        <p className="mt-2 text-sm text-stone-600">{message}</p>
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-stone-950/50 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-dialog-title"
+    >
+      <div className="w-full max-w-md animate-fade-up rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-stone-900/5">
+        <div className="flex items-start gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-red-100 text-red-700">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-5 w-5">
+              <path
+                fillRule="evenodd"
+                d="M8.9 2.7a1.25 1.25 0 0 1 2.2 0l7 12.3a1.25 1.25 0 0 1-1.1 1.9H3a1.25 1.25 0 0 1-1.1-1.9l7-12.3ZM10 6.9a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0v-3.5A.75.75 0 0 0 10 6.9Zm0 7.8a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <h2 id="confirm-dialog-title" className="text-lg font-semibold tracking-tight text-stone-900">
+              {title}
+            </h2>
+            <p className="mt-1.5 text-sm leading-6 text-stone-600">{message}</p>
+          </div>
+        </div>
 
         {error && (
-          <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="alert-error mt-4">
             {error}
           </p>
         )}
@@ -40,7 +62,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-secondary"
           >
             Cancel
           </button>
@@ -48,9 +70,15 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-danger"
           >
-            {busy ? 'Deleting…' : confirmLabel}
+            {busy && (
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+              />
+            )}
+            {busy ? busyLabel : confirmLabel}
           </button>
         </div>
       </div>

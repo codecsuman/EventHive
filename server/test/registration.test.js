@@ -16,7 +16,7 @@ import { errorHandler } from '../middleware/errorHandler.js'
 import { defaultFormFields } from '../utils/eventDefaults.js'
 import { validateAnswers } from '../validators/registration.js'
 
-let replica, server, base, org, token, otherToken
+let replica, server, base, org, token
 const future = new Date(Date.now() + 30 * 86400000)
 const createTransport = nodemailer.createTransport
 let failMail = false
@@ -61,7 +61,6 @@ before(async () => {
     const response = await request('/auth/register', { method: 'POST', body: { name, email: name+'@example.com', password: 'Testing-1234', phone: '1234567890' } })
     assert.equal(response.status, 201)
     if (name === 'owner') { org = response.data.org; token = response.data.token }
-    else otherToken = response.data.token
   }
 })
 

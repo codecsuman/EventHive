@@ -260,7 +260,8 @@ async function seed() {
   await event.save()
 
   console.log('Demo data ready.')
-  console.log(`Login: ${ORGANIZATION.email} / ${ORGANIZATION.password}`)
+  console.log(`Login email: ${ORGANIZATION.email}`)
+  console.log('Login password: see the demo credentials in README.md.')
   console.log(`Public event: /event/${SLUG}`)
   console.log(`Participants seeded: ${participants.length}`)
 

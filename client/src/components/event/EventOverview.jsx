@@ -5,7 +5,7 @@ import PublishPanel from './PublishPanel.jsx'
 
 function StatBox({ label, value, hint }) {
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4">
+    <div className="rounded-xl border border-stone-200/80 bg-white p-4 shadow-sm">
       <p className="text-xs font-medium uppercase tracking-wide text-stone-500">{label}</p>
       <p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p>
       {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
@@ -15,7 +15,7 @@ function StatBox({ label, value, hint }) {
 
 function DetailItem({ label, value }) {
   return (
-    <div className="rounded-xl bg-stone-50 p-4">
+    <div className="rounded-xl bg-stone-50 p-4 ring-1 ring-inset ring-stone-200/60">
       <dt className="text-xs font-medium uppercase tracking-wide text-stone-500">{label}</dt>
       <dd className="mt-1 break-words text-sm font-medium text-stone-800">{value || '—'}</dd>
     </div>
@@ -34,7 +34,7 @@ export default function EventOverview() {
     <div className="space-y-6">
       <PublishPanel />
 
-      <article className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+      <article className="card overflow-hidden">
         {event.banner ? (
           <img src={event.banner} alt="" className="h-44 w-full object-cover sm:h-60" />
         ) : (
@@ -72,7 +72,7 @@ export default function EventOverview() {
           </div>
 
           <div className="mt-6">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Description</h3>
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Description</h3>
             <p className="mt-2 whitespace-pre-line text-stone-700">{event.description}</p>
           </div>
 
@@ -95,9 +95,9 @@ export default function EventOverview() {
       <div className="grid gap-4 md:grid-cols-3">
         <Link
           to={`/events/${event._id}/tickets`}
-          className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-amber-300 hover:shadow"
+          className="group card card-hover p-5"
         >
-          <p className="text-sm font-medium uppercase tracking-wide text-amber-700">Tickets</p>
+          <p className="eyebrow">Tickets</p>
           <h3 className="mt-1 text-lg font-semibold tracking-tight group-hover:text-amber-800">
             Manage capacity and categories
           </h3>
@@ -108,9 +108,9 @@ export default function EventOverview() {
 
         <Link
           to={`/events/${event._id}/form`}
-          className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-amber-300 hover:shadow"
+          className="group card card-hover p-5"
         >
-          <p className="text-sm font-medium uppercase tracking-wide text-amber-700">Registration form</p>
+          <p className="eyebrow">Registration form</p>
           <h3 className="mt-1 text-lg font-semibold tracking-tight group-hover:text-amber-800">
             Edit what attendees answer
           </h3>
@@ -121,9 +121,9 @@ export default function EventOverview() {
 
         <Link
           to={`/events/${event._id}/participants`}
-          className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-amber-300 hover:shadow"
+          className="group card card-hover p-5"
         >
-          <p className="text-sm font-medium uppercase tracking-wide text-amber-700">Participants</p>
+          <p className="eyebrow">Participants</p>
           <h3 className="mt-1 text-lg font-semibold tracking-tight group-hover:text-amber-800">
             View registrations and export
           </h3>

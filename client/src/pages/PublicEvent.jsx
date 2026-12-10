@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api, getApiError } from '../api/axios.js'
 import LandingPage from '../components/landing/LandingPage.jsx'
 import PublicRegistration from '../components/public/PublicRegistration.jsx'
+import { useToast } from '../hooks/useToast.js'
 
 function EventSkeleton() {
   return (
@@ -65,6 +66,7 @@ function updateMetaTags(event) {
 
 export default function PublicEvent() {
   const { slug } = useParams()
+  const toast = useToast()
   const [event, setEvent] = useState(null)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
@@ -84,8 +86,13 @@ export default function PublicEvent() {
       })
       .catch((requestError) => {
         if (!active) return
-        if (requestError.response?.status === 404) setNotFound(true)
-        else setError(getApiError(requestError))
+        if (requestError.response?.status === 404) {
+          setNotFound(true)
+        } else {
+          const message = getApiError(requestError)
+          setError(message)
+          toast.error(message)
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -94,7 +101,7 @@ export default function PublicEvent() {
     return () => {
       active = false
     }
-  }, [slug, reloadKey])
+  }, [slug, reloadKey, toast])
 
   useEffect(() => {
     if (!event) return undefined
@@ -105,17 +112,14 @@ export default function PublicEvent() {
 
   if (notFound) {
     return (
-      <div className="grid min-h-screen place-items-center bg-stone-50 px-4 py-12">
-        <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-          <p className="text-sm font-semibold uppercase tracking-wide text-amber-700">EventHive</p>
+      <div className="grid min-h-screen place-items-center px-4 py-12">
+        <div className="card w-full max-w-lg p-8 text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-700">EventHive</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">Event not found</h1>
           <p className="mt-3 text-sm leading-6 text-stone-600">
             This event may not be published yet, or the link may be incorrect.
           </p>
-          <Link
-            to="/status"
-            className="mt-6 inline-flex rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-700"
-          >
+          <Link to="/status" className="btn-primary mt-6">
             Go to home
           </Link>
         </div>
@@ -125,14 +129,14 @@ export default function PublicEvent() {
 
   if (error) {
     return (
-      <div className="grid min-h-screen place-items-center bg-stone-50 px-4 py-12">
-        <div className="w-full max-w-lg rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+      <div className="grid min-h-screen place-items-center px-4 py-12">
+        <div className="card w-full max-w-lg border-red-200 bg-red-50/60 p-8 text-center">
           <h1 className="text-xl font-semibold text-red-900">Could not load this event</h1>
           <p className="mt-2 text-sm text-red-800">{error}</p>
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="mt-5 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+            className="btn-primary mt-5"
           >
             Try again
           </button>

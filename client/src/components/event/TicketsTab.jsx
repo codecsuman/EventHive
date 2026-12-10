@@ -1,28 +1,30 @@
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { api, getApiError, getFieldErrors } from '../../api/axios.js'
+import { useToast } from '../../hooks/useToast.js'
 import { formatEventDate, toDateInput } from '../../utils/eventForm.js'
 import { makeLocalId } from '../../utils/localId.js'
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-200'
+  'input mt-1.5'
 
 function FieldError({ message }) {
   if (!message) return null
-  return <p className="mt-1 text-sm text-red-700">{message}</p>
+  return <p className="field-error">{message}</p>
 }
 
 function TicketsSkeleton() {
   return (
     <div className="space-y-4">
-      <div className="h-32 animate-pulse rounded-2xl bg-stone-200" />
-      <div className="h-64 animate-pulse rounded-2xl bg-stone-200" />
+      <div className="skeleton h-32" />
+      <div className="skeleton h-64" />
     </div>
   )
 }
 
 export default function TicketsTab() {
   const { event, setEvent } = useOutletContext()
+  const toast = useToast()
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -33,7 +35,6 @@ export default function TicketsTab() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
-  const [success, setSuccess] = useState('')
 
   useEffect(() => {
     let active = true
@@ -56,7 +57,11 @@ export default function TicketsTab() {
         )
       })
       .catch((requestError) => {
-        if (active) setLoadError(getApiError(requestError))
+        if (active) {
+          const message = getApiError(requestError)
+          setLoadError(message)
+          toast.error(message)
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -65,7 +70,7 @@ export default function TicketsTab() {
     return () => {
       active = false
     }
-  }, [event._id, reloadKey])
+  }, [event._id, reloadKey, toast])
 
   function addCategory() {
     setCategories((current) => [
@@ -79,7 +84,6 @@ export default function TicketsTab() {
         isActive: true,
       },
     ])
-    setSuccess('')
     setFormError('')
   }
 
@@ -87,13 +91,11 @@ export default function TicketsTab() {
     setCategories((current) => current.map((category) => (
       category.tempId === tempId ? { ...category, ...patch } : category
     )))
-    setSuccess('')
   }
 
   function removeCategory(category) {
     if (category.sold > 0) return
     setCategories((current) => current.filter((item) => item.tempId !== category.tempId))
-    setSuccess('')
     setFormError('')
   }
 
@@ -158,14 +160,13 @@ export default function TicketsTab() {
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
       setFormError(errors.ticketCategories || 'Please fix the highlighted fields.')
-      setSuccess('')
+      toast.warning('Please fix the highlighted fields.')
       return
     }
 
     setSaving(true)
     setFormError('')
     setFieldErrors({})
-    setSuccess('')
 
     try {
       const payload = {
@@ -205,10 +206,11 @@ export default function TicketsTab() {
         }))
       }
 
-      setSuccess('Ticket settings saved.')
+      toast.success('Ticket settings saved.')
     } catch (requestError) {
       setFieldErrors(getFieldErrors(requestError))
       setFormError(getApiError(requestError))
+      toast.error(getApiError(requestError))
     } finally {
       setSaving(false)
     }
@@ -232,40 +234,40 @@ export default function TicketsTab() {
           type="submit"
           form="tickets-form"
           disabled={saving || loading || Boolean(loadError)}
-          className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary"
         >
+          {saving && (
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+            />
+          )}
           {saving ? 'Saving…' : 'Save tickets'}
         </button>
       </div>
 
       {formError && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div role="alert" className="alert-error">
           {fieldErrors.ticketCategories || formError}
-        </div>
-      )}
-
-      {success && (
-        <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          {success}
         </div>
       )}
 
       {loading ? (
         <TicketsSkeleton />
       ) : loadError ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 shadow-sm">
           <p className="text-sm text-red-800">{loadError}</p>
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="mt-4 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+            className="mt-4 btn-primary"
           >
             Try again
           </button>
         </div>
       ) : (
         <form id="tickets-form" onSubmit={handleSubmit} noValidate className="space-y-6">
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="card p-5 sm:p-6">
             <h3 className="text-lg font-semibold tracking-tight">Registration window</h3>
             <p className="mt-1 text-sm text-stone-600">
               Registration must end on or before {formatEventDate(event.date)}.
@@ -273,16 +275,16 @@ export default function TicketsTab() {
 
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               <div>
-                <label htmlFor="registrationStart" className="text-sm font-medium text-stone-800">
+                <label htmlFor="registrationStart" className="label">
                   Registration start
                 </label>
                 <input
                   id="registrationStart"
                   type="date"
+                  aria-invalid={Boolean(fieldErrors.registrationStart)}
                   value={registrationStart}
                   onChange={(changeEvent) => {
                     setRegistrationStart(changeEvent.target.value)
-                    setSuccess('')
                   }}
                   className={inputClass}
                 />
@@ -290,17 +292,17 @@ export default function TicketsTab() {
               </div>
 
               <div>
-                <label htmlFor="registrationEnd" className="text-sm font-medium text-stone-800">
+                <label htmlFor="registrationEnd" className="label">
                   Registration end
                 </label>
                 <input
                   id="registrationEnd"
                   type="date"
+                  aria-invalid={Boolean(fieldErrors.registrationEnd)}
                   max={toDateInput(event.date)}
                   value={registrationEnd}
                   onChange={(changeEvent) => {
                     setRegistrationEnd(changeEvent.target.value)
-                    setSuccess('')
                   }}
                   className={inputClass}
                 />
@@ -308,18 +310,18 @@ export default function TicketsTab() {
               </div>
 
               <div>
-                <label htmlFor="maxRegistrations" className="text-sm font-medium text-stone-800">
+                <label htmlFor="maxRegistrations" className="label">
                   Max registrations
                 </label>
                 <input
                   id="maxRegistrations"
                   type="number"
+                  aria-invalid={Boolean(fieldErrors.maxRegistrations)}
                   min="1"
                   step="1"
                   value={maxRegistrations}
                   onChange={(changeEvent) => {
                     setMaxRegistrations(changeEvent.target.value)
-                    setSuccess('')
                   }}
                   placeholder="No limit"
                   className={inputClass}
@@ -330,7 +332,7 @@ export default function TicketsTab() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="card p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-lg font-semibold tracking-tight">Ticket categories</h3>
@@ -341,7 +343,7 @@ export default function TicketsTab() {
               <button
                 type="button"
                 onClick={addCategory}
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100"
+                className="btn-secondary"
               >
                 Add ticket category
               </button>
@@ -353,7 +355,7 @@ export default function TicketsTab() {
                 <button
                   type="button"
                   onClick={addCategory}
-                  className="mt-3 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+                  className="mt-3 btn-primary"
                 >
                   Add the first category
                 </button>
@@ -364,19 +366,20 @@ export default function TicketsTab() {
                   const soldLocked = category.sold > 0
 
                   return (
-                    <div key={category.tempId} className="rounded-xl border border-stone-200 p-4">
+                    <div key={category.tempId} className="rounded-xl border border-stone-200/80 bg-white p-4 shadow-sm">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex min-w-0 flex-1 items-start gap-3">
                           <span className="mt-2 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-stone-100 text-xs font-semibold text-stone-600">
                             {index + 1}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <label htmlFor={`ticket-name-${category.tempId}`} className="text-sm font-medium text-stone-800">
+                            <label htmlFor={`ticket-name-${category.tempId}`} className="label">
                               Name
                             </label>
                             <input
                               id={`ticket-name-${category.tempId}`}
                               type="text"
+                              aria-invalid={Boolean(fieldErrors[`ticketCategories.${index}.name`])}
                               maxLength={50}
                               value={category.name}
                               onChange={(changeEvent) => updateCategory(category.tempId, { name: changeEvent.target.value })}
@@ -402,7 +405,7 @@ export default function TicketsTab() {
                             onClick={() => removeCategory(category)}
                             disabled={soldLocked}
                             title={soldLocked ? 'This category has sold tickets. Set it inactive instead.' : 'Remove category'}
-                            className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="btn-danger btn-sm disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Remove
                           </button>
@@ -411,12 +414,13 @@ export default function TicketsTab() {
 
                       <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         <div>
-                          <label htmlFor={`ticket-description-${category.tempId}`} className="text-sm font-medium text-stone-800">
+                          <label htmlFor={`ticket-description-${category.tempId}`} className="label">
                             Description <span className="font-normal text-stone-500">(optional)</span>
                           </label>
                           <input
                             id={`ticket-description-${category.tempId}`}
                             type="text"
+                            aria-invalid={Boolean(fieldErrors[`ticketCategories.${index}.description`])}
                             maxLength={200}
                             value={category.description}
                             onChange={(changeEvent) => updateCategory(category.tempId, { description: changeEvent.target.value })}
@@ -427,13 +431,14 @@ export default function TicketsTab() {
                         </div>
 
                         <div>
-                          <label htmlFor={`ticket-quantity-${category.tempId}`} className="text-sm font-medium text-stone-800">
+                          <label htmlFor={`ticket-quantity-${category.tempId}`} className="label">
                             Quantity
                           </label>
                           <div className="flex items-center gap-3">
                             <input
                               id={`ticket-quantity-${category.tempId}`}
                               type="number"
+                              aria-invalid={Boolean(fieldErrors[`ticketCategories.${index}.quantity`])}
                               min={Math.max(1, category.sold || 0)}
                               step="1"
                               value={category.quantity}
@@ -454,18 +459,18 @@ export default function TicketsTab() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="card p-5 sm:p-6">
             <h3 className="text-lg font-semibold tracking-tight">Summary</h3>
             <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-stone-50 p-4">
+              <div className="rounded-xl bg-stone-50 p-4 ring-1 ring-inset ring-stone-200/60">
                 <dt className="text-xs font-medium uppercase tracking-wide text-stone-500">Total seats</dt>
                 <dd className="mt-1 text-2xl font-semibold">{totalSeats}</dd>
               </div>
-              <div className="rounded-xl bg-stone-50 p-4">
+              <div className="rounded-xl bg-stone-50 p-4 ring-1 ring-inset ring-stone-200/60">
                 <dt className="text-xs font-medium uppercase tracking-wide text-stone-500">Tickets sold</dt>
                 <dd className="mt-1 text-2xl font-semibold">{totalSold}</dd>
               </div>
-              <div className="rounded-xl bg-stone-50 p-4">
+              <div className="rounded-xl bg-stone-50 p-4 ring-1 ring-inset ring-stone-200/60">
                 <dt className="text-xs font-medium uppercase tracking-wide text-stone-500">Event-wide limit</dt>
                 <dd className="mt-1 text-2xl font-semibold">{maxRegistrations || 'No limit'}</dd>
               </div>
@@ -483,8 +488,14 @@ export default function TicketsTab() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary"
             >
+              {saving && (
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                />
+              )}
               {saving ? 'Saving…' : 'Save tickets'}
             </button>
           </div>

@@ -12,7 +12,7 @@ export default function ScheduleSection({ section, muted }) {
           {items.map((item, index) => (
             <li
               key={index}
-              className="rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm sm:flex sm:gap-6"
+              className="rounded-xl border border-[color:var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:flex sm:gap-6"
             >
               <p className="shrink-0 text-sm font-semibold text-[var(--primary)] sm:w-36">
                 {item.time || 'Time TBD'}

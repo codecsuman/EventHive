@@ -26,7 +26,7 @@ export default function VenueSection({ section, muted }) {
             href={mapLink}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex shrink-0 items-center rounded-lg border border-[color:var(--border-color)] bg-[var(--card-bg)] px-4 py-2 text-sm font-semibold text-[var(--page-text)] shadow-sm transition hover:border-[color:var(--primary)]"
+            className="inline-flex shrink-0 items-center rounded-lg border border-[color:var(--border-color)] bg-[var(--card-bg)] px-4 py-2 text-sm font-semibold text-[var(--page-text)] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[color:var(--primary)] hover:shadow-md"
           >
             Open in maps →
           </a>

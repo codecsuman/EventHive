@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { api, getApiError } from '../../api/axios.js'
+import { useToast } from '../../hooks/useToast.js'
 import { formatDateTime } from '../../utils/eventForm.js'
 
 const STATE_LABELS = {
@@ -13,7 +14,7 @@ const STATE_LABELS = {
 
 function StatBox({ label, value, hint }) {
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4">
+    <div className="rounded-xl border border-stone-200/80 bg-white p-4 shadow-sm">
       <p className="text-xs font-medium uppercase tracking-wide text-stone-500">{label}</p>
       <p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p>
       {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
@@ -55,10 +56,10 @@ function ListSkeleton() {
     <div className="divide-y divide-stone-200">
       {[1, 2, 3, 4].map((item) => (
         <div key={item} className="flex items-center gap-3 p-4">
-          <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-stone-200" />
+          <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-stone-200/80" />
           <div className="w-full space-y-2">
-            <div className="h-4 w-1/3 animate-pulse rounded bg-stone-200" />
-            <div className="h-3 w-1/2 animate-pulse rounded bg-stone-200" />
+            <div className="h-4 w-1/3 animate-pulse rounded bg-stone-200/80" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-stone-200/80" />
           </div>
         </div>
       ))}
@@ -70,7 +71,7 @@ function StatsSkeleton() {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       {[1, 2, 3].map((item) => (
-        <div key={item} className="h-24 animate-pulse rounded-xl bg-stone-200" />
+        <div key={item} className="skeleton h-24 rounded-xl" />
       ))}
     </div>
   )
@@ -92,6 +93,7 @@ async function exportErrorMessage(error) {
 
 export default function ParticipantsTab() {
   const { event } = useOutletContext()
+  const toast = useToast()
 
   const [stats, setStats] = useState(null)
   const [statsLoading, setStatsLoading] = useState(true)
@@ -112,7 +114,6 @@ export default function ParticipantsTab() {
   const [reloadKey, setReloadKey] = useState(0)
   const [expandedId, setExpandedId] = useState(null)
   const [exporting, setExporting] = useState(false)
-  const [exportError, setExportError] = useState('')
 
   const categoryOptions = useMemo(() => {
     const source = stats?.categories ?? (event.ticketCategories ?? []).map((item) => ({
@@ -174,7 +175,11 @@ export default function ParticipantsTab() {
         setPagination(data.pagination ?? null)
       })
       .catch((requestError) => {
-        if (active) setError(getApiError(requestError))
+        if (active) {
+          const message = getApiError(requestError)
+          setError(message)
+          toast.error(message)
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -183,7 +188,7 @@ export default function ParticipantsTab() {
     return () => {
       active = false
     }
-  }, [event._id, queryParams, page, reloadKey])
+  }, [event._id, queryParams, page, reloadKey, toast])
 
   function resetFilters() {
     setSearch('')
@@ -195,7 +200,6 @@ export default function ParticipantsTab() {
 
   async function exportCsv() {
     setExporting(true)
-    setExportError('')
 
     try {
       const response = await api.get(`/events/${event._id}/participants/export`, {
@@ -215,8 +219,9 @@ export default function ParticipantsTab() {
       link.click()
       link.remove()
       URL.revokeObjectURL(url)
+      toast.success('Participant list exported.')
     } catch (requestError) {
-      setExportError(await exportErrorMessage(requestError))
+      toast.error(await exportErrorMessage(requestError))
     } finally {
       setExporting(false)
     }
@@ -226,7 +231,7 @@ export default function ParticipantsTab() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Registrations</h2>
@@ -244,7 +249,7 @@ export default function ParticipantsTab() {
         {statsLoading ? (
           <div className="mt-5"><StatsSkeleton /></div>
         ) : statsError ? (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="mt-5 alert-error">
             {statsError}
             <button
               type="button"
@@ -272,7 +277,7 @@ export default function ParticipantsTab() {
 
             {categories.length > 0 && (
               <div className="mt-5">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
                   Registrations per ticket category
                 </h3>
                 <div className="mt-3 space-y-3">
@@ -309,7 +314,7 @@ export default function ParticipantsTab() {
         ) : null}
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+      <section className="card overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 p-5 sm:p-6">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Participants</h2>
@@ -321,8 +326,14 @@ export default function ParticipantsTab() {
             type="button"
             onClick={exportCsv}
             disabled={exporting || loading || participants.length === 0}
-            className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-primary"
           >
+            {exporting && (
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+              />
+            )}
             {exporting ? 'Exporting…' : 'Export CSV'}
           </button>
         </div>
@@ -330,7 +341,7 @@ export default function ParticipantsTab() {
         <div className="border-b border-stone-200 bg-stone-50 p-4 sm:p-5">
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
             <label className="block lg:col-span-2">
-              <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-600">
+              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-600">
                 Search
               </span>
               <input
@@ -338,18 +349,18 @@ export default function ParticipantsTab() {
                 value={search}
                 onChange={(changeEvent) => setSearch(changeEvent.target.value)}
                 placeholder="Name, email or phone…"
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none transition placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+                className="input"
               />
             </label>
 
             <label className="block">
-              <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-600">
+              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-600">
                 Ticket category
               </span>
               <select
                 value={category}
                 onChange={(changeEvent) => setCategory(changeEvent.target.value)}
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+                className="input"
               >
                 <option value="">All categories</option>
                 {categoryOptions.map((item) => (
@@ -359,26 +370,26 @@ export default function ParticipantsTab() {
             </label>
 
             <label className="block">
-              <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-600">
+              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-600">
                 Registered from
               </span>
               <input
                 type="date"
                 value={from}
                 onChange={(changeEvent) => setFrom(changeEvent.target.value)}
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+                className="input"
               />
             </label>
 
             <label className="block">
-              <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-600">
+              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-600">
                 Registered to
               </span>
               <input
                 type="date"
                 value={to}
                 onChange={(changeEvent) => setTo(changeEvent.target.value)}
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+                className="input"
               />
             </label>
           </div>
@@ -391,18 +402,12 @@ export default function ParticipantsTab() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100"
+                className="btn-secondary btn-sm"
               >
                 Clear filters
               </button>
             )}
           </div>
-
-          {exportError && (
-            <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-              {exportError}
-            </p>
-          )}
         </div>
 
         {loading ? (
@@ -413,7 +418,7 @@ export default function ParticipantsTab() {
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="mt-3 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+              className="mt-3 btn-primary"
             >
               Try again
             </button>
@@ -504,7 +509,7 @@ export default function ParticipantsTab() {
                       </dl>
 
                       <div className="mt-4">
-                        <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
                           Registration answers
                         </h3>
                         {fields.length === 0 ? (
@@ -538,7 +543,7 @@ export default function ParticipantsTab() {
                 type="button"
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={pagination.page <= 1}
-                className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-secondary btn-sm"
               >
                 Previous
               </button>
@@ -546,7 +551,7 @@ export default function ParticipantsTab() {
                 type="button"
                 onClick={() => setPage((current) => current + 1)}
                 disabled={pagination.page >= pagination.pages}
-                className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-secondary btn-sm"
               >
                 Next
               </button>

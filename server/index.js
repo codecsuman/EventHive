@@ -11,8 +11,27 @@ import { publicRouter } from './routes/publicRoutes.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
 const app = express()
+
+if (env.TRUST_PROXY !== false) {
+  app.set('trust proxy', env.TRUST_PROXY)
+}
+
 app.use(helmet())
-app.use(cors({ origin: [env.CLIENT_URL] }))
+
+const allowedOrigins = new Set(env.CORS_ORIGINS)
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin) return callback(null, true)
+    const normalized = origin.trim().replace(/\/+$/, '')
+    return callback(null, allowedOrigins.has(normalized))
+  },
+  credentials: true,
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  exposedHeaders: ['Content-Disposition'],
+  optionsSuccessStatus: 204,
+}))
+
 app.use(express.json({ limit: '1mb' }))
 app.use('/api', healthRouter)
 app.use('/api/auth', authRouter)
@@ -23,7 +42,7 @@ app.use((_req, res) => res.status(404).json({ error: 'Route not found.' }))
 app.use(errorHandler)
 
 async function start() {
-  console.log(`CORS origin: ${env.CLIENT_URL}`)
+  console.log(`CORS origins: ${env.CORS_ORIGINS.join(', ')}`)
 
   try {
     await connectDatabase()
@@ -33,8 +52,9 @@ async function start() {
     return
   }
 
-  const server = app.listen(env.PORT, () => {
-    console.log(`EventHive API listening on port ${env.PORT} (${env.APP_ENV})`)
+  const port = Number(process.env.PORT) || env.PORT
+  const server = app.listen(port, () => {
+    console.log(`EventHive API listening on port ${port} (${env.APP_ENV})`)
   })
 
   server.on('error', error => {

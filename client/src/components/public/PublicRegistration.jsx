@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, getApiError, getFieldErrors } from '../../api/axios.js'
 import DynamicForm from '../DynamicForm.jsx'
+import { useToast } from '../../hooks/useToast.js'
 import { formatEventDate } from '../../utils/eventForm.js'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -65,6 +66,7 @@ function validateRegistration(fields, values, selectedCategoryId) {
 
 export default function PublicRegistration({ event, onAvailability }) {
   const navigate = useNavigate()
+  const toast = useToast()
   const [submitting, setSubmitting] = useState(false)
   const categories = event.ticketCategories ?? []
   const fields = [...(event.formFields ?? [])].sort(
@@ -109,6 +111,7 @@ export default function PublicRegistration({ event, onAvailability }) {
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors)
       setMessage('')
+      toast.warning('Please fix the highlighted fields.')
       return
     }
 
@@ -117,10 +120,13 @@ export default function PublicRegistration({ event, onAvailability }) {
     const path = `/public/events/${encodeURIComponent(event.slug)}`
     try {
       const { data } = await api.post(`${path}/register`, { ticketCategoryId: selectedCategoryId, answers: values }, { timeout: 60000 })
+      toast.success('Registration confirmed!')
       navigate(`/event/${encodeURIComponent(event.slug)}/confirmation`, { state: { receipt: data, expires: Date.now() + 30 * 60_000 } })
     } catch (error) {
       setErrors(getFieldErrors(error))
-      setMessage(getApiError(error))
+      const message = getApiError(error)
+      setMessage(message)
+      toast.error(message)
       if (error.response?.status === 409) {
         try {
           const { data } = await api.get(path)
@@ -178,7 +184,7 @@ export default function PublicRegistration({ event, onAvailability }) {
                   aria-checked={selected}
                   disabled={disabled}
                   onClick={() => chooseCategory(category)}
-                  className="rounded-xl border p-4 text-left shadow-sm transition disabled:cursor-not-allowed disabled:opacity-55"
+                  className="rounded-xl border p-4 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 disabled:hover:shadow-sm"
                   style={{
                     borderColor: selected ? 'var(--primary)' : 'var(--border-color)',
                     backgroundColor: selected
@@ -213,7 +219,7 @@ export default function PublicRegistration({ event, onAvailability }) {
         )}
 
         {errors.category && (
-          <p className="mt-2 text-sm text-red-700" role="alert">{errors.category}</p>
+          <p className="field-error" role="alert">{errors.category}</p>
         )}
       </section>
 

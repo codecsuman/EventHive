@@ -16,10 +16,12 @@ import LandingPage from '../landing/LandingPage.jsx'
 import PageHeroEditor from './PageHeroEditor.jsx'
 import SectionCard from './SectionCard.jsx'
 import ThemeEditor from './ThemeEditor.jsx'
+import { useToast } from '../../hooks/useToast.js'
 
 export default function PageBuilderTab() {
   const { event, setEvent } = useOutletContext()
   const navigate = useNavigate()
+  const toast = useToast()
 
   const [pageContent, setPageContent] = useState(() => defaultPageContent(event))
   const [sections, setSections] = useState([])
@@ -29,7 +31,6 @@ export default function PageBuilderTab() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
-  const [success, setSuccess] = useState('')
   const [isDirty, setIsDirty] = useState(false)
   const [expandedId, setExpandedId] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -40,7 +41,6 @@ export default function PageBuilderTab() {
     setLoadError('')
     setFormError('')
     setFieldErrors({})
-    setSuccess('')
 
     api.get(`/events/${event._id}/page`)
       .then(({ data }) => {
@@ -53,7 +53,11 @@ export default function PageBuilderTab() {
         setIsDirty(false)
       })
       .catch((error) => {
-        if (active) setLoadError(getApiError(error))
+        if (active) {
+          const message = getApiError(error)
+          setLoadError(message)
+          toast.error(message)
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -62,7 +66,7 @@ export default function PageBuilderTab() {
     return () => {
       active = false
     }
-  }, [event._id, reloadKey])
+  }, [event._id, reloadKey, toast])
 
   useEffect(() => {
     if (!isDirty) return undefined
@@ -123,7 +127,6 @@ export default function PageBuilderTab() {
 
   function markDirty() {
     setIsDirty(true)
-    setSuccess('')
   }
 
   function updatePageContent(patch) {
@@ -196,11 +199,11 @@ export default function PageBuilderTab() {
   async function handleSave() {
     setFormError('')
     setFieldErrors({})
-    setSuccess('')
 
     if (!isValidHexColor(theme.primaryColor)) {
       setFieldErrors({ 'theme.primaryColor': 'Choose a colour in #RRGGBB format.' })
       setFormError('Please fix the highlighted fields.')
+      toast.warning('Choose a valid brand colour in #RRGGBB format.')
       return
     }
 
@@ -221,7 +224,7 @@ export default function PageBuilderTab() {
         ?? null,
       )
       setIsDirty(false)
-      setSuccess('Landing page saved.')
+      toast.success('Landing page saved.')
       if (setEvent) {
         setEvent((current) => (
           current
@@ -238,6 +241,7 @@ export default function PageBuilderTab() {
       const errors = getFieldErrors(requestError)
       setFieldErrors(errors)
       setFormError(getApiError(requestError))
+      toast.error(getApiError(requestError))
 
       const firstSectionError = Object.keys(errors).find((key) => key.startsWith('sections.'))
       if (firstSectionError) {
@@ -254,22 +258,22 @@ export default function PageBuilderTab() {
     return (
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4">
-          <div className="h-72 animate-pulse rounded-2xl bg-stone-200" />
-          <div className="h-72 animate-pulse rounded-2xl bg-stone-200" />
+          <div className="skeleton h-72" />
+          <div className="skeleton h-72" />
         </div>
-        <div className="h-[36rem] animate-pulse rounded-2xl bg-stone-200" />
+        <div className="skeleton h-[36rem]" />
       </div>
     )
   }
 
   if (loadError) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 shadow-sm">
         <p className="text-sm text-red-800">{loadError}</p>
         <button
           type="button"
           onClick={() => setReloadKey((current) => current + 1)}
-          className="mt-4 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+          className="mt-4 btn-primary"
         >
           Try again
         </button>
@@ -298,8 +302,14 @@ export default function PageBuilderTab() {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary"
         >
+          {saving && (
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+            />
+          )}
           {saving ? 'Saving…' : 'Save page'}
         </button>
       </div>
@@ -308,11 +318,6 @@ export default function PageBuilderTab() {
         {summaryError && (
           <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">
             {summaryError}
-          </div>
-        )}
-        {success && !summaryError && (
-          <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
-            {success}
           </div>
         )}
       </div>
@@ -328,7 +333,7 @@ export default function PageBuilderTab() {
 
           <ThemeEditor theme={theme} onChange={updateTheme} errors={fieldErrors} />
 
-          <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+          <section className="card p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-stone-900">Sections</h2>
@@ -346,7 +351,7 @@ export default function PageBuilderTab() {
                   value=""
                   disabled={availableTypes.length === 0 || sections.length >= MAX_PAGE_SECTIONS}
                   onChange={(changeEvent) => addSection(changeEvent.target.value)}
-                  className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 shadow-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="input w-auto text-sm font-medium"
                 >
                   <option value="">
                     {availableTypes.length === 0 ? 'All section types added' : 'Add section…'}
@@ -400,15 +405,21 @@ export default function PageBuilderTab() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary"
             >
+              {saving && (
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                />
+              )}
               {saving ? 'Saving…' : 'Save page'}
             </button>
           </div>
         </div>
 
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-          <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+          <div className="card overflow-hidden">
             <div className="flex items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
               <h3 className="text-sm font-semibold text-stone-900">Live preview</h3>
               <span className="text-xs text-stone-500">Updates as you type</span>

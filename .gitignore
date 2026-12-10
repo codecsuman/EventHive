@@ -1,7 +1,19 @@
+# Dependencies and build output
 node_modules/
 dist/
+
+# Environment files (never commit real secrets)
 .env
 .env.*
+.env.local
+.env.local.*
+.env.development
+.env.demo
+.env.production
+.env.test
+.env.*.local
 !.env.example
+
+# Logs and OS files
 *.log
 .DS_Store

@@ -15,7 +15,7 @@ export default function ThemeEditor({ theme, onChange, errors = {} }) {
   }
 
   return (
-    <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+    <section className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-stone-900">Theme</h2>
@@ -26,7 +26,7 @@ export default function ThemeEditor({ theme, onChange, errors = {} }) {
         <button
           type="button"
           onClick={() => update(DEFAULT_THEME)}
-          className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100"
+          className="btn-secondary btn-sm"
         >
           Reset theme
         </button>
@@ -84,7 +84,7 @@ export default function ThemeEditor({ theme, onChange, errors = {} }) {
               aria-label="Pick a primary colour"
               value={/^#[0-9A-Fa-f]{6}$/.test(theme.primaryColor) ? theme.primaryColor : DEFAULT_THEME.primaryColor}
               onChange={(event) => update({ primaryColor: event.target.value.toUpperCase() })}
-              className="h-10 w-12 cursor-pointer rounded-lg border border-stone-300 bg-white p-1"
+              className="h-10 w-12 cursor-pointer rounded-lg border border-stone-200 bg-white p-1 shadow-sm"
             />
             <input
               id="theme-color"

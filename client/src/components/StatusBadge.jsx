@@ -1,14 +1,25 @@
 const STATUS_STYLES = {
-  draft: 'border-stone-200 bg-stone-100 text-stone-700',
-  published: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  closed: 'border-red-200 bg-red-50 text-red-700',
+  draft: {
+    className: 'badge-neutral',
+    dot: 'bg-stone-400',
+  },
+  published: {
+    className: 'badge-success',
+    dot: 'bg-emerald-500',
+  },
+  closed: {
+    className: 'badge-warning',
+    dot: 'bg-amber-500',
+  },
 }
 
 export default function StatusBadge({ status = 'draft' }) {
   const value = STATUS_STYLES[status] ? status : 'draft'
+  const style = STATUS_STYLES[value]
 
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_STYLES[value]}`}>
+    <span className={`${style.className} capitalize`}>
+      <span aria-hidden="true" className={`mr-1.5 h-1.5 w-1.5 rounded-full ${style.dot}`} />
       {value}
     </span>
   )
