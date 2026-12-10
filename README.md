@@ -1,74 +1,184 @@
-# EventHive
+<div align="center">
 
-EventHive is a full-stack event management and registration platform for organizations. An organization can create an event, build its public landing page without code, choose what the registration form collects, define ticket categories and capacity, publish a readable public link, and manage every participant from one dashboard.
+# 🐝 EventHive
 
-All registrations are free, so there is no payment gateway.
+**Create events. Build no-code landing pages. Collect registrations. Manage everything in one dashboard.**
 
-> **Project status: complete.** All core modules (1–9) and the cross-cutting UI/UX requirements are implemented end to end. The production client build succeeds and the server test suite passes with 9 of 9 tests. Bonus modules (10 and the bonus-marked items) were intentionally left out, as explained below.
+[![Live Demo](https://img.shields.io/badge/Live-Demo-success?style=for-the-badge&logo=vercel)](https://event-hive-km4a.vercel.app)
+![React](https://img.shields.io/badge/React_18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Node](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 
-## What is complete
+**[🌐 Live App](https://event-hive-km4a.vercel.app)** · **[🎯 Demo Event](https://event-hive-km4a.vercel.app/event/demo-techfest-2027)** · **[🐛 Report Bug](../../issues)**
 
-| Assignment module | Status |
+</div>
+
+---
+
+## 📖 Table of Contents
+
+- [Overview](#-overview)
+- [Live Demo & Test Credentials](#-live-demo--test-credentials)
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Project Status](#-project-status)
+- [Run Locally](#-run-locally)
+- [Environment Variables](#-environment-variables)
+- [Testing](#-testing)
+- [Database Design](#-database-design)
+- [API Overview](#-api-overview)
+- [Assumptions & Rules](#-assumptions--rules)
+- [Known Limitations](#-known-limitations)
+- [Troubleshooting](#-troubleshooting)
+- [Deliverables](#-deliverables)
+- [Project Documents](#-project-documents)
+
+---
+
+## 🎯 Overview
+
+EventHive is a full-stack event management and registration platform for organizations. An organization can:
+
+- Create an event and build its public landing page **without code**
+- Choose exactly what the registration form collects
+- Define ticket categories and capacity
+- Publish a readable public link
+- Manage every participant from one dashboard
+
+All registrations are **free**, so there is no payment gateway.
+
+> Built as the take-home assignment for **Addon Shareware Private Limited** (fresher hiring).
+
+---
+
+## 🚀 Live Demo & Test Credentials
+
+| | |
 | --- | --- |
-| 1. Organization registration and authentication | Complete: sign-up with logo, login, logout, JWT protection, bcrypt hashing, organization-scoped data. |
-| 2. Organization dashboard | Complete: total events, active events, total registrations, upcoming and past events, recent registrations, create-event shortcut. |
-| 3. Event creation | Complete: details, date and time, online/offline mode, venue or meeting link, organizer and contact details, banner and logo uploads. |
-| 4. Landing page builder | Complete: hero heading, subheading, highlights and button text; About, Schedule, Speakers, Sponsors, Venue, FAQs and Contact sections; add, remove and reorder; live preview; colour, font, light/dark mode and button-style theme controls. |
-| 5. Dynamic registration form builder | Complete: nine field types, required/optional flags, custom options, reordering, server validation and automatic rendering on the public page. |
-| 6. Ticket categories and capacity | Complete: multiple categories, per-category seats, event-wide limit, registration window, remaining seats and automatic sell-out/closure. |
-| 7. Publishing and public link | Complete: unique readable slug, public page without login, publish, unpublish, close and reopen registrations. |
-| 8. Participant registration | Complete: saved answers, unique registration ID, ticket category, confirmation page, confirmation email, duplicate prevention, transaction-safe seat allocation and rate limiting. |
-| 9. Event management dashboard | Complete: registration totals, per-category counts, seats remaining, participant details, search by name/email/phone, ticket and date filters, CSV export, edit/publish/close/delete actions. |
-| 10. Admin panel (bonus) | Skipped: optional bonus module, not required by the brief. |
-| 11. UI and UX | Complete: responsive layouts, loading skeletons, empty states, field-level errors, accessible labels and mobile-friendly navigation. |
+| **Frontend (Vercel)** | https://event-hive-km4a.vercel.app |
+| **Public demo event** | https://event-hive-km4a.vercel.app/event/demo-techfest-2027 |
 
-### Features completed
+**Demo organization account** (created by `npm run seed`):
 
-- Organization sign-up, login, logout, JWT sessions and organization-scoped access control enforced on the server.
-- Dashboard with event and registration totals, upcoming/past events, recent registrations and a create-event shortcut.
-- Full event CRUD with banner/logo uploads, online/offline mode, venue or meeting link, organizer and contact details.
-- No-code landing-page builder with seven section types, reordering, live preview and theme controls (template, colour, font, light/dark mode, button style).
-- Dynamic registration form builder with nine field types, required flags, custom options and server-side validation.
-- Multiple ticket categories with per-category and event-wide capacity, registration windows, remaining-seat display and automatic closure.
-- Unique readable public slug, publish/unpublish/close/reopen actions and a public page that needs no login.
-- Transaction-safe participant registration with a unique registration ID, saved answers, duplicate prevention, confirmation page, confirmation email and rate limiting.
-- Participant management with per-category stats, search, filters, pagination, expandable full details and CSV export.
-- UI polish across the app: responsive layouts, loading and empty states, inline validation messages and keyboard-accessible controls.
+| Email | Password |
+| --- | --- |
+| `demo@eventhive.test` | `Demo1234` |
 
-### Features skipped
+> There is no platform admin account because the admin panel is a bonus module that was not built.
 
-Bonus items that are intentionally **not** included:
+---
 
-- Platform admin panel (Module 10).
-- QR-code ticket download.
-- Drag-and-drop section ordering (accessible up/down buttons are used instead).
-- Additional landing-page templates beyond the default template.
-- Registrations-over-time charts.
-- File-upload registration fields.
+## ✨ Features
 
-## Tech stack
+### Organization side
+
+- 🔐 **Auth**: sign-up with logo, login, logout, JWT sessions, bcrypt password hashing
+- 🛡️ **Access control**: every query is scoped to the logged-in organization on the server
+- 📊 **Dashboard**: total/active events, total registrations, upcoming and past events, recent registrations, create-event shortcut
+- 📅 **Event CRUD**: details, date and time, online/offline mode, venue or meeting link, organizer and contact info, banner and logo uploads
+
+### 🎨 No-code landing page builder
+
+- Hero heading, subheading, highlights and button text
+- 7 section types: **About, Schedule, Speakers, Sponsors, Venue, FAQs, Contact**
+- Add, remove and reorder sections (accessible up/down buttons)
+- **Live preview** before publishing
+- Theme controls: colour, font, light/dark mode, button style
+
+### 📝 Dynamic registration form builder
+
+- **9 field types**: short text, long text, email, phone, number, dropdown, radio, checkbox, date
+- Required/optional flags and custom options
+- Reordering and server-side validation
+- Renders automatically on the public event page
+
+### 🎟️ Tickets & capacity
+
+- Multiple ticket categories with per-category seats
+- Event-wide registration limit and registration window
+- Remaining seats shown publicly
+- Automatic closure on sell-out or end date
+
+### 🌍 Publishing & public registration
+
+- Unique readable slug (e.g. `/event/demo-techfest-2027`)
+- Publish, unpublish, close and reopen registrations
+- Public page needs **no login**
+- Transaction-safe seat allocation, unique registration ID, duplicate prevention
+- Confirmation page and confirmation email
+- Rate limiting on registration
+
+### 👥 Event management dashboard
+
+- Totals, per-category counts and seats remaining
+- Participant list with full expandable details
+- Search by name, email or phone
+- Filter by ticket category and date, with pagination
+- **CSV export**
+- Edit, publish, close and delete actions
+
+### 💎 UI / UX
+
+Responsive layouts, loading skeletons, empty states, field-level errors, accessible labels and mobile-friendly navigation.
+
+---
+
+## 🧰 Tech Stack
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| Client | React 18 + Vite | Component-based UI, fast development server and a small production build. |
-| Styling | Tailwind CSS | Responsive utility classes without maintaining a separate CSS system. |
-| Routing | React Router | Protected organization routes and public event routes. |
-| HTTP | Axios | One API client with auth and forced-logout interceptors. |
-| Server | Node.js + Express | Small, readable REST API with familiar middleware. |
-| Database | MongoDB + Mongoose | Events embed ordered sections, form fields and ticket categories, which keeps each page in one document and makes reordering simple. |
-| Authentication | JWT + bcrypt | Stateless API sessions and hashed passwords. |
-| Uploads | Cloudinary + multer | Hosted banner and logo images. |
-| Email | Nodemailer + SMTP sandbox | Registration confirmation emails without a production mail provider. |
-| Validation | Zod | One schema per request validates and normalizes server input. |
-| Tests | Node test runner + mongodb-memory-server | API integration tests without touching a real database. |
+| Client | React 18 + Vite | Component-based UI, fast dev server, small production build |
+| Styling | Tailwind CSS | Responsive utility classes without a separate CSS system |
+| Routing | React Router | Protected organization routes and public event routes |
+| HTTP | Axios | One API client with auth and forced-logout interceptors |
+| Server | Node.js + Express | Small, readable REST API with familiar middleware |
+| Database | MongoDB + Mongoose | Events embed ordered sections, form fields and ticket categories, so each page is one document and reordering is simple |
+| Auth | JWT + bcrypt | Stateless API sessions and hashed passwords |
+| Uploads | Cloudinary + multer | Hosted banner and logo images |
+| Email | Nodemailer + SMTP sandbox | Confirmation emails without a production mail provider |
+| Validation | Zod | One schema per request validates and normalizes input |
+| Tests | Node test runner + mongodb-memory-server | API integration tests without touching a real database |
 
-## Run locally
+---
 
-Use Node.js 22 or 24, npm, Git and MongoDB.
+## ✅ Project Status
 
-### 1. Start MongoDB
+**Complete.** Core modules 1–9 and the UI/UX requirements are implemented end to end. The production client build succeeds and the server test suite passes (**9/9**).
 
-Registration uses a MongoDB transaction. Use Atlas, or run a local single-node replica set. For a fresh local database:
+| Module | Status |
+| --- | --- |
+| 1. Organization registration & authentication | ✅ Complete |
+| 2. Organization dashboard | ✅ Complete |
+| 3. Event creation | ✅ Complete |
+| 4. Landing page builder | ✅ Complete |
+| 5. Dynamic registration form builder | ✅ Complete |
+| 6. Ticket categories & capacity | ✅ Complete |
+| 7. Publishing & public link | ✅ Complete |
+| 8. Participant registration | ✅ Complete |
+| 9. Event management dashboard | ✅ Complete |
+| 10. Admin panel (bonus) | ⏭️ Skipped |
+| 11. UI/UX | ✅ Complete |
+
+**Intentionally skipped bonus items:** platform admin panel, QR-code tickets, drag-and-drop ordering (up/down buttons used instead), extra landing-page templates, registrations-over-time charts, file-upload fields.
+
+---
+
+## 💻 Run Locally
+
+**Requirements:** Node.js 22 or 24, npm, Git, MongoDB (or Atlas).
+
+### 1. Clone
+
+```bash
+git clone https://github.com/codecsuman/eventhive.git
+cd eventhive
+```
+
+### 2. Start MongoDB
+
+Registration uses a MongoDB **transaction**, so use Atlas or a local single-node replica set. For a fresh local database (PowerShell):
 
 ```powershell
 New-Item -Type Directory -Force "$env:LOCALAPPDATA/EventHive/db"
@@ -81,17 +191,15 @@ Leave that terminal running, then initialize the set once from another terminal:
 mongosh "mongodb://127.0.0.1:27018" --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27018'}]})"
 ```
 
-Set `MONGO_URI` in `server/.env.local` to:
+Set `MONGO_URI` in `server/.env.local`:
 
 ```text
 mongodb://127.0.0.1:27018/eventhive_local?replicaSet=rs0
 ```
 
-A standalone MongoDB on port 27017 works for browsing and editing, but new registrations need a replica set because seat allocation uses a transaction.
+> A standalone MongoDB on port 27017 works for browsing and editing, but new registrations need a replica set.
 
-### 2. Environment files
-
-The repository ignores the private files. On a fresh clone, create them from the examples:
+### 3. Create environment files
 
 ```powershell
 foreach ($mode in 'local', 'demo', 'production') {
@@ -103,15 +211,62 @@ foreach ($mode in 'local', 'demo', 'production') {
 }
 ```
 
-Server settings: `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, `CORS_ORIGINS`, `TRUST_PROXY`, `CLOUDINARY_*` and `SMTP_*`. Client settings: `VITE_API_URL` and `VITE_DEV_PORT`. Local defaults use API port 5000, client port 5173 and the database `eventhive_local`.
+Then fill in real values (see [Environment Variables](#-environment-variables)).
 
-`VITE_API_URL` is the single place the frontend reads the API address. It must match the server `PORT`: locally `http://localhost:5000/api`, and in a deployment the public API origin plus `/api`. The value is baked into the build, so set it before running `npm run build` on the hosting platform.
+### 4. Install and run
 
-`CLIENT_URL` is the canonical frontend origin used for public event links. `CORS_ORIGINS` is a comma-separated list of every browser origin allowed to call the API. It must include both the production frontend URL and the local development URL (`http://localhost:5173`). `TRUST_PROXY` should be `true` (or the number of proxy hops) behind a hosting reverse proxy and `false` for direct local access.
+**Terminal 1: server**
 
-On a hosting platform the `.env.*` files are optional: the server also reads variables injected directly by the platform. A file is only required when running locally without exported variables.
+```bash
+cd server
+npm ci
+npm run dev
+```
 
-`APP_ENV` selects the file, and the npm scripts set it for you:
+**Terminal 2: client**
+
+```bash
+cd client
+npm ci
+npm run dev
+```
+
+Open **http://localhost:5173**. API health check: **http://localhost:5000/api/health**
+
+### 5. Load demo data
+
+```bash
+cd server
+npm run seed
+```
+
+Creates one demo organization, a published event with all seven landing sections, three ticket categories, extra form fields and three sample participants. The demo event is served at `/event/demo-techfest-2027`.
+
+### 6. Verify the production build
+
+```bash
+cd client
+npm run build
+```
+
+The static bundle is written to `client/dist`.
+
+---
+
+## 🔑 Environment Variables
+
+**Server** (`server/.env.*`): `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, `CORS_ORIGINS`, `TRUST_PROXY`, `CLOUDINARY_*`, `SMTP_*`
+
+**Client** (`client/.env.*`): `VITE_API_URL`, `VITE_DEV_PORT`
+
+| Variable | Notes |
+| --- | --- |
+| `VITE_API_URL` | Single place the frontend reads the API address. Locally `http://localhost:5000/api`; in production, the public API origin plus `/api`. **Baked in at build time**, so set it before `npm run build`. |
+| `CLIENT_URL` | Canonical frontend origin used for public event links. |
+| `CORS_ORIGINS` | Comma-separated list of every allowed browser origin. Must include the production frontend URL and `http://localhost:5173`. |
+| `TRUST_PROXY` | `true` (or hop count) behind a hosting reverse proxy, `false` for direct local access. |
+
+`APP_ENV` selects the env file; npm scripts set it for you:
 
 | Command | `APP_ENV` | File loaded |
 | --- | --- | --- |
@@ -120,126 +275,34 @@ On a hosting platform the `.env.*` files are optional: the server also reads var
 | `npm run start` | `production` | `server/.env.production` |
 | `npm run seed` | `local` | `server/.env.local` |
 
-Variables already defined in the shell or deployment platform take precedence over the file. The server reads and validates the file before it connects to MongoDB, and it will not start listening if the database connection fails.
+- Variables already set in the shell or hosting platform take precedence over the file.
+- On a hosting platform the `.env.*` files are optional.
+- The server validates env values **before** connecting to MongoDB and will not listen if the connection fails.
+- 🚫 Never commit a real `.env` file. Only the two `.env.example` files belong in Git.
 
-Never commit a real `.env` file. Only the two `.env.example` files belong in Git.
+---
 
-### 3. Install and run
+## 🧪 Testing
 
-In the first terminal:
-
-```powershell
-cd server
-npm ci
-npm run dev
-```
-
-In the second terminal:
-
-```powershell
-cd client
-npm ci
-npm run dev
-```
-
-Open [http://localhost:5173](http://localhost:5173). The API health check is [http://localhost:5000/api/health](http://localhost:5000/api/health).
-
-### 4. Load demo data
-
-With MongoDB running and the server environment configured:
-
-```powershell
-cd server
-npm run seed
-```
-
-This creates or refreshes one demo organization, a published event with all seven landing-page sections, three ticket categories, extra form fields and three sample participants.
-
-| Account | Email | Password |
-| --- | --- | --- |
-| Demo organization | `demo@eventhive.test` | `Demo1234` |
-
-There is no platform admin account because the admin panel is a bonus item that was not built.
-
-The public demo event is available at `/event/demo-techfest-2027` after seeding.
-
-### 5. Run the tests
-
-```powershell
+```bash
 cd server
 npm test
 ```
 
-The tests start isolated MongoDB instances through `mongodb-memory-server-core`; the registration test uses a replica set so its transaction path is covered. On Windows, the first run downloads a MongoDB binary. To reuse an installed binary, set `MONGOMS_SYSTEM_BINARY` to the absolute path of `mongod`:
+Runs **9 tests, 0 failures**, covering authentication, dynamic form validation, registration transactions and concurrency, visibility and capacity rules, participant search/filter/pagination, CSV export, theme persistence and cross-organization access denial.
+
+Tests use isolated MongoDB instances via `mongodb-memory-server-core` (the registration test uses a replica set). On Windows, the first run downloads a MongoDB binary. To reuse an installed one:
 
 ```powershell
 $env:MONGOMS_SYSTEM_BINARY = 'C:\Program Files\MongoDB\Server\8.3\bin\mongod.exe'
 npm test
 ```
 
-The suite currently runs **9 tests with 0 failures**, covering authentication, dynamic form validation, registration transactions and concurrency, visibility and capacity rules, participant search/filter/pagination, CSV export, theme persistence and cross-organization access denial.
+---
 
-### 6. Verify the production build
+## 🗄️ Database Design
 
-```powershell
-cd client
-npm run build
-```
-
-The build completes with no errors and writes the static bundle to `client/dist`.
-
-## Deliverables
-
-| Deliverable | Status |
-| --- | --- |
-| GitHub repository | Source is committed in this repository with a step-by-step commit history. |
-| README | This document: overview, stack rationale, setup, schema, credentials, completed/skipped features, assumptions and limitations. |
-| `.env.example` files | Present in `server/` and `client/`; real `.env.*` files are ignored by Git. |
-| Test credentials | Demo organization: `demo@eventhive.test` / `Demo1234` (created by `npm run seed`). No admin account because the admin panel is a bonus item that was not built. |
-| Live deployment | Not included; the app is verified locally with the steps above. |
-| Demo video | Not included; the walkthrough flow is covered by the setup steps and demo seed data. |
-
-## Troubleshooting startup and MongoDB
-
-The server connects to MongoDB before it starts listening. On failure it prints the sanitized reason (credentials in the URI are masked), exits with a non-zero code, and never opens the port.
-
-**`querySrv ECONNREFUSED` or `ESERVFAIL` for an Atlas `mongodb+srv://` URI**
-
-Node may inherit a loopback DNS server (for example `127.0.0.1` from a VPN or proxy adapter) that refuses SRV queries. The server detects this and retries the SRV lookup with `DNS_SERVERS` (default `1.1.1.1,8.8.8.8`) for that process only. Override it in the environment file when your network requires different resolvers:
-
-```text
-DNS_SERVERS=1.1.1.1,8.8.8.8
-```
-
-**`MongooseServerSelectionError`, `tlsv1 alert internal error`, or an IP/whitelist message**
-
-This is almost always external Atlas configuration, not application code:
-
-1. Open [MongoDB Atlas](https://cloud.mongodb.com) and select the project that owns the cluster.
-2. Under **Security → Network Access**, add the public IP of the machine running the server. For a quick test, `0.0.0.0/0` works but should be narrowed afterwards.
-3. Confirm the cluster is running and not paused, and that the database user in **Security → Database Access** matches the username and password in `MONGO_URI`.
-4. Wait a minute for the access-list change to apply, then run `npm run start` again.
-
-The current public IP can be checked with `(Invoke-RestMethod https://api.ipify.org?format=json).ip`.
-
-**`ECONNREFUSED` for a local `mongodb://` URI**
-
-Start the local MongoDB service (`Get-Service MongoDB`) or correct the host and port in `MONGO_URI`. Registration needs a replica set or Atlas; see step 1.
-
-**Timeouts on slow networks**
-
-Both timeouts default to 10 seconds. Raise them in the environment file if needed:
-
-```text
-MONGO_SERVER_SELECTION_TIMEOUT_MS=20000
-MONGO_CONNECT_TIMEOUT_MS=20000
-```
-
-Check the live database state at any time with `GET /api/health`, which returns `200` with `"database":"connected"` or `503` with `"database":"disconnected"`.
-
-## Database design
-
-The project uses three collections and embeds event-owned configuration in the Event document.
+Three collections; event-owned configuration is embedded in the Event document.
 
 ```mermaid
 erDiagram
@@ -303,70 +366,145 @@ erDiagram
   }
 ```
 
-Why embed ticket categories, form fields and landing sections:
+**Why embed ticket categories, form fields and sections?**
 
 - One event document fetches everything the builder and public page need.
-- Ordered arrays make section and field reordering simple.
-- Registrations stay small and reference the event; a field snapshot preserves the labels and types the participant actually saw.
-- Event queries are always filtered by `org: req.org._id`, so another organization cannot read or edit them even with a guessed id.
+- Ordered arrays make reordering simple.
+- Registrations stay small and reference the event; a **field snapshot** preserves the labels and types the participant actually saw.
+- Event queries always filter by `org: req.org._id`, so another organization cannot read or edit them even with a guessed id.
 
-Key indexes:
+**Key indexes**
 
-- `Organization.email` is unique.
-- `Event.slug` is unique and sparse.
-- `Registration.registrationId` is unique.
-- `Registration` has a unique per-event email index, plus organization/event/date indexes for dashboard queries.
+- `Organization.email`: unique
+- `Event.slug`: unique, sparse
+- `Registration.registrationId`: unique
+- `Registration`: unique per-event email, plus organization/event/date indexes for dashboard queries
 
-## API overview
+---
+
+## 🔌 API Overview
 
 All organization endpoints require `Authorization: Bearer <token>`.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| POST | `/api/auth/register` | Create an organization. |
-| POST | `/api/auth/login` | Log in. |
-| GET | `/api/auth/me` | Current organization. |
-| GET/POST | `/api/events` | List or create events. |
-| GET/PUT/DELETE | `/api/events/:id` | Read, update or delete an event. |
-| GET/PUT | `/api/events/:id/tickets` | Ticket categories, capacity and registration window. |
-| GET/PUT | `/api/events/:id/form` | Dynamic form fields. |
-| GET/PUT | `/api/events/:id/page` | Hero, sections and theme. |
-| POST | `/api/events/:id/publish` | Publish and create the slug. |
-| POST | `/api/events/:id/unpublish` | Return to draft. |
-| POST | `/api/events/:id/close` | Close registrations but keep the page. |
-| POST | `/api/events/:id/reopen` | Reopen registrations. |
-| GET | `/api/events/:id/stats` | Registration totals, category counts and seats remaining. |
-| GET | `/api/events/:id/participants` | Search, filter and paginate participants. |
-| GET | `/api/events/:id/participants/export` | Download the filtered participant list as CSV. |
-| GET | `/api/public/events/:slug` | Public event page data. |
-| POST | `/api/public/events/:slug/register` | Register a participant. |
+| POST | `/api/auth/register` | Create an organization |
+| POST | `/api/auth/login` | Log in |
+| GET | `/api/auth/me` | Current organization |
+| GET/POST | `/api/events` | List or create events |
+| GET/PUT/DELETE | `/api/events/:id` | Read, update or delete an event |
+| GET/PUT | `/api/events/:id/tickets` | Ticket categories, capacity, registration window |
+| GET/PUT | `/api/events/:id/form` | Dynamic form fields |
+| GET/PUT | `/api/events/:id/page` | Hero, sections and theme |
+| POST | `/api/events/:id/publish` | Publish and create the slug |
+| POST | `/api/events/:id/unpublish` | Return to draft |
+| POST | `/api/events/:id/close` | Close registrations, keep the page |
+| POST | `/api/events/:id/reopen` | Reopen registrations |
+| GET | `/api/events/:id/stats` | Totals, category counts, seats remaining |
+| GET | `/api/events/:id/participants` | Search, filter and paginate participants |
+| GET | `/api/events/:id/participants/export` | Download filtered participants as CSV |
+| GET | `/api/public/events/:slug` | Public event page data |
+| POST | `/api/public/events/:slug/register` | Register a participant |
 
-## Assumptions and rules
+---
+
+## 📌 Assumptions & Rules
 
 - One organization account owns its events; there is no team or member model.
-- Every event must keep the default **Full Name** and **Email** fields required. Email is the duplicate-detection and confirmation key.
-- One email can register once per event. Email comparison is case-insensitive.
+- Every event keeps the default **Full Name** and **Email** fields required. Email is the duplicate-detection and confirmation key.
+- One email can register once per event (case-insensitive).
 - Event dates and registration windows are date-only values interpreted in UTC. Times are stored as `HH:mm` strings.
 - A draft or unpublished event returns not found publicly. A closed event still shows its page but disables registration.
-- Each section type can appear at most once, with at most seven sections and 30 schedule/speaker/sponsor items or 20 FAQs.
-- A ticket category that already has sold tickets cannot be deleted; set it inactive instead.
-- Event-wide capacity and per-category capacity are both enforced. The lower remaining number wins.
-- Registrations are committed before email delivery. A delivery failure keeps the registration and marks `emailStatus` as failed.
+- Each section type appears at most once, with at most 7 sections and 30 schedule/speaker/sponsor items or 20 FAQs.
+- A ticket category with sold tickets cannot be deleted; set it inactive instead.
+- Event-wide and per-category capacity are both enforced; the lower remaining number wins.
+- Registrations are committed **before** email delivery. A delivery failure keeps the registration and marks `emailStatus` as failed.
 - Section text is stripped of HTML on the server and rendered as text, never with `dangerouslySetInnerHTML`.
 - Speaker photos and sponsor logos are URL fields. Only event banners and logos use the upload pipeline.
 
-## Known limitations
+---
 
-- Local registration requires a replica set or Atlas, as described above.
+## ⚠️ Known Limitations
+
+- Local registration requires a replica set or Atlas.
 - No admin panel, QR ticket, drag-and-drop ordering, extra templates, analytics chart or file-upload field.
-- Confirmation email depends on the configured SMTP sandbox. The app continues if email fails.
+- Confirmation email depends on the configured SMTP sandbox; the app continues if email fails.
 - No password reset, email verification or organization profile editing yet.
 - Cloudinary upload failures block image saves; the UI tells the organizer to retry or save without images.
 
-## Project documents
+---
+
+## 🛠️ Troubleshooting
+
+The server connects to MongoDB before it listens. On failure it prints a sanitized reason (credentials masked), exits non-zero and never opens the port. Check live status with `GET /api/health` (`200` + `"database":"connected"` or `503` + `"database":"disconnected"`).
+
+<details>
+<summary><b><code>querySrv ECONNREFUSED</code> / <code>ESERVFAIL</code> with an Atlas <code>mongodb+srv://</code> URI</b></summary>
+
+Node may inherit a loopback DNS server (e.g. from a VPN/proxy adapter) that refuses SRV queries. The server retries the lookup with `DNS_SERVERS` (default `1.1.1.1,8.8.8.8`) for that process only. Override if needed:
+
+```text
+DNS_SERVERS=1.1.1.1,8.8.8.8
+```
+</details>
+
+<details>
+<summary><b><code>MongooseServerSelectionError</code>, <code>tlsv1 alert internal error</code> or IP/whitelist message</b></summary>
+
+Almost always Atlas configuration, not code:
+
+1. Open [MongoDB Atlas](https://cloud.mongodb.com) and select the project.
+2. **Security → Network Access**: add the public IP of the machine running the server (`0.0.0.0/0` for a quick test, narrow it afterwards).
+3. Confirm the cluster is running (not paused) and the database user matches `MONGO_URI`.
+4. Wait a minute, then run `npm run start` again.
+
+Check your public IP: `(Invoke-RestMethod https://api.ipify.org?format=json).ip`
+</details>
+
+<details>
+<summary><b><code>ECONNREFUSED</code> for a local <code>mongodb://</code> URI</b></summary>
+
+Start the local MongoDB service (`Get-Service MongoDB`) or correct the host and port in `MONGO_URI`. Registration needs a replica set or Atlas.
+</details>
+
+<details>
+<summary><b>Timeouts on slow networks</b></summary>
+
+Both default to 10 seconds. Raise them in the env file:
+
+```text
+MONGO_SERVER_SELECTION_TIMEOUT_MS=20000
+MONGO_CONNECT_TIMEOUT_MS=20000
+```
+</details>
+
+---
+
+## 📦 Deliverables
+
+| Deliverable | Status |
+| --- | --- |
+| GitHub repository | ✅ Source committed with step-by-step history |
+| README | ✅ Overview, stack rationale, setup, schema, credentials, features, assumptions, limitations |
+| `.env.example` files | ✅ In `server/` and `client/`; real `.env.*` files are git-ignored |
+| Test credentials | ✅ `demo@eventhive.test` / `Demo1234` (via `npm run seed`) |
+| Live deployment | ✅ Frontend: https://event-hive-km4a.vercel.app |
+| Demo video | ⬜ _Add your Loom / unlisted YouTube link here_ |
+
+---
+
+## 📚 Project Documents
 
 - [Phase 0 setup and file inventory](docs/phase-00-setup.md)
 - [Participant registration and transaction notes](docs/phase-05b-registration.md)
 - [Event management, participants and theme controls](docs/phase-06-event-management.md)
 - [Original assignment](docs/source/hiring-assignment.txt)
 - [Original setup brief](docs/source/mern-setup-brief.txt)
+
+---
+
+<div align="center">
+
+Built by **[Suman](https://github.com/codecsuman)** · B.Tech IT, RCC Institute of Information Technology
+
+</div>
